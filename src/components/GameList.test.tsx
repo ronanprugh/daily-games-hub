@@ -1,0 +1,58 @@
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { GAMES } from "../data/games";
+import { statsForGame } from "../lib/stats";
+import { GameList, type GameListSection } from "./GameList";
+
+// The rows import server actions; the list's filtering never calls them.
+vi.mock("../app/actions", () => ({
+  saveEntry: vi.fn(async () => ({})),
+  clearEntry: vi.fn(async () => ({})),
+}));
+
+const day = "2026-11-29";
+const sections: GameListSection[] = [
+  {
+    key: "all",
+    label: "All",
+    games: GAMES.map((game) => ({
+      game,
+      today: null,
+      stats: statsForGame(game.slug, [], day),
+    })),
+  },
+];
+
+describe("GameList search", () => {
+  it("shows every game with an empty search", () => {
+    render(<GameList sections={sections} day={day} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(GAMES.length);
+  });
+
+  it("filters as you type, and Escape clears it", () => {
+    render(<GameList sections={sections} day={day} />);
+    const box = screen.getByLabelText("Search games");
+    fireEvent.change(box, { target: { value: "wordle" } });
+    const names = screen.getAllByRole("link").map((a) => a.textContent);
+    expect(names).toContain("Wordle");
+    expect(names.every((n) => n?.toLowerCase().includes("wordle"))).toBe(true);
+
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.getAllByRole("listitem")).toHaveLength(GAMES.length);
+  });
+
+  it("says so when nothing matches", () => {
+    render(<GameList sections={sections} day={day} />);
+    fireEvent.change(screen.getByLabelText("Search games"), { target: { value: "zzz" } });
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    expect(screen.getByText(/No games match/)).toBeTruthy();
+  });
+
+  it("opens the paste box on focus", () => {
+    render(<GameList sections={sections} day={day} />);
+    const box = screen.getByLabelText("Score for Wordle");
+    expect(box.getAttribute("rows")).toBe("1");
+    fireEvent.focus(box);
+    expect(box.getAttribute("rows")).toBe("5");
+  });
+});

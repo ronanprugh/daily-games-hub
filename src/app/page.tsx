@@ -4,7 +4,7 @@ import { sql } from "../lib/db";
 import { signOut } from "./actions";
 import { GAMES } from "../data/games";
 import { isoDay, overallStats, statsForGame, type EntryRow } from "../lib/stats";
-import { GameCard } from "../components/GameCard";
+import { GameList, type GameListSection } from "../components/GameList";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +25,11 @@ export default async function Hub() {
            to_char(date_played, 'YYYY-MM-DD') AS played_on,
            solved,
            points::float8 AS score,
-           board
+           raw
       FROM scores
      WHERE player_id = ${user.id}
      ORDER BY date_played DESC
-  `) as (EntryRow & { board: string | null })[];
+  `) as (EntryRow & { raw: string | null })[];
 
   const today = isoDay(new Date());
   const todayByGame = new Map(
@@ -38,9 +38,25 @@ export default async function Hub() {
   const overall = overallStats(rows, today);
   const playedToday = todayByGame.size;
 
+  const sections: GameListSection[] = SECTIONS.map((section) => ({
+    ...section,
+    games: GAMES.filter((g) => g.category === section.key)
+      .sort((a, b) => b.threadPosts - a.threadPosts)
+      .map((game) => {
+        const entry = todayByGame.get(game.slug);
+        return {
+          game,
+          today: entry
+            ? { score: entry.score, solved: entry.solved, raw: entry.raw }
+            : null,
+          stats: statsForGame(game.slug, rows, today),
+        };
+      }),
+  })).filter((section) => section.games.length > 0);
+
   return (
     <main>
-      <header className="mb-6 flex items-baseline justify-between gap-3">
+      <header className="mb-2 flex items-baseline justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Daily Games</h1>
           <p className="text-sm text-[var(--muted)]">
@@ -48,60 +64,18 @@ export default async function Hub() {
           </p>
         </div>
         <form action={signOut}>
-          <button className="min-h-11 text-sm text-[var(--muted)] hover:underline">
+          <button className="text-sm text-[var(--muted)] hover:underline">
             Sign out, {user.username}
           </button>
         </form>
       </header>
 
-      <section className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[
-          ["Streak", overall.currentStreak === 0 ? "—" : `🔥 ${overall.currentStreak}`],
-          ["Longest", String(overall.longestStreak)],
-          ["Days", String(overall.daysActive)],
-          ["Plays", String(overall.totalPlays)],
-        ].map(([label, value]) => (
-          <div
-            key={label}
-            className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-3"
-          >
-            <div className="text-xl font-semibold">{value}</div>
-            <div className="text-xs text-[var(--muted)]">{label}</div>
-          </div>
-        ))}
-      </section>
+      <p className="mb-4 text-sm text-[var(--muted)]">
+        Streak {overall.currentStreak} · Longest {overall.longestStreak} · Days{" "}
+        {overall.daysActive} · Plays {overall.totalPlays}
+      </p>
 
-      {SECTIONS.map((section) => {
-        const games = GAMES.filter((g) => g.category === section.key).sort(
-          (a, b) => b.threadPosts - a.threadPosts,
-        );
-        if (games.length === 0) return null;
-        return (
-          <section key={section.key} className="mb-6">
-            <h2 className="mb-2 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
-              {section.label}
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {games.map((game) => {
-                const entry = todayByGame.get(game.slug);
-                return (
-                  <GameCard
-                    key={game.slug}
-                    game={game}
-                    day={today}
-                    today={
-                      entry
-                        ? { score: entry.score, solved: entry.solved, board: entry.board }
-                        : null
-                    }
-                    stats={statsForGame(game.slug, rows, today)}
-                  />
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+      <GameList sections={sections} day={today} />
     </main>
   );
 }
