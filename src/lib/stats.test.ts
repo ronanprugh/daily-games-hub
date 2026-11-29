@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  favoriteSlugs,
   currentStreak,
   longestStreak,
   overallStats,
@@ -169,5 +170,45 @@ describe("overallStats", () => {
     expect(s.daysActive).toBe(2);
     expect(s.currentStreak).toBe(2);
     expect(s.gamesPlayed).toBe(2);
+  });
+});
+
+describe("favoriteSlugs", () => {
+  const play = (game_slug: string, played_on: string) => ({
+    game_slug,
+    played_on,
+    solved: true,
+    score: 1,
+  });
+
+  it("ranks by plays in the last 30 days, today included", () => {
+    const rows = [
+      play("wordle", "2026-11-29"),
+      play("wordle", "2026-11-28"),
+      play("wordle", "2026-10-31"), // day 30 of the window: counts
+      play("globle", "2026-11-20"),
+      play("globle", "2026-11-21"),
+    ];
+    expect(favoriteSlugs(rows, "2026-11-29")).toEqual(["wordle", "globle"]);
+  });
+
+  it("ignores plays older than the window", () => {
+    const rows = [
+      play("krillion", "2026-10-30"), // day 31: out
+      play("krillion", "2026-10-01"),
+      play("globle", "2026-11-29"),
+    ];
+    expect(favoriteSlugs(rows, "2026-11-29")).toEqual(["globle"]);
+  });
+
+  it("breaks ties toward the more recently played, and caps the list", () => {
+    const rows = ["a", "b", "c", "d", "e", "f"].map((slug, i) =>
+      play(slug, `2026-11-${String(20 + i).padStart(2, "0")}`),
+    );
+    expect(favoriteSlugs(rows, "2026-11-29")).toEqual(["f", "e", "d", "c", "b"]);
+  });
+
+  it("has no favourites for a new account", () => {
+    expect(favoriteSlugs([], "2026-11-29")).toEqual([]);
   });
 });

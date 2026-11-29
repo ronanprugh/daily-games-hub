@@ -131,6 +131,32 @@ export function overallStats(rows: EntryRow[], today: string): OverallStats {
 }
 
 /**
+ * The games played most over the last `days` days, today included: most
+ * plays first, ties to the more recently played. Only games played at least
+ * once in the window qualify, so a new account has no favourites.
+ */
+export function favoriteSlugs(
+  rows: EntryRow[],
+  today: string,
+  { days = 30, limit = 5 }: { days?: number; limit?: number } = {},
+): string[] {
+  let cutoff = today;
+  for (let i = 1; i < days; i += 1) cutoff = dayBefore(cutoff);
+  const tally = new Map<string, { plays: number; last: string }>();
+  for (const r of rows) {
+    if (r.played_on < cutoff || r.played_on > today) continue;
+    const t = tally.get(r.game_slug) ?? { plays: 0, last: r.played_on };
+    t.plays += 1;
+    if (r.played_on > t.last) t.last = r.played_on;
+    tally.set(r.game_slug, t);
+  }
+  return [...tally.entries()]
+    .sort(([, a], [, b]) => b.plays - a.plays || b.last.localeCompare(a.last))
+    .slice(0, limit)
+    .map(([slug]) => slug);
+}
+
+/**
  * Turns what the user typed into the comparable number for that game.
  *
  * Accepts the shapes people actually paste: `4/6`, `X/6`, `+2`, `0:24`,

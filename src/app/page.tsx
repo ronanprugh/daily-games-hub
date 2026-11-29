@@ -3,7 +3,13 @@ import { currentUser } from "../lib/auth";
 import { sql } from "../lib/db";
 import { signOut } from "./actions";
 import { GAMES } from "../data/games";
-import { isoDay, overallStats, statsForGame, type EntryRow } from "../lib/stats";
+import {
+  favoriteSlugs,
+  isoDay,
+  overallStats,
+  statsForGame,
+  type EntryRow,
+} from "../lib/stats";
 import { GameList, type GameListSection } from "../components/GameList";
 
 export const dynamic = "force-dynamic";
@@ -75,7 +81,7 @@ export default async function Hub() {
         {overall.daysActive} · Plays {overall.totalPlays}
       </p>
 
-      <GameList sections={sections} day={today} />
+      <GameList sections={sections} day={today} favorites={favoriteSlugs(rows, today)} />
     </main>
   );
 }

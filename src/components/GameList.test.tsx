@@ -55,4 +55,17 @@ describe("GameList search", () => {
     fireEvent.focus(box);
     expect(box.getAttribute("rows")).toBe("5");
   });
+
+  it("shows favourites on top, once, until a search is typed", () => {
+    render(<GameList sections={sections} day={day} favorites={["globle", "wordle"]} />);
+    const headings = screen.getAllByRole("heading").map((h) => h.textContent);
+    expect(headings[0]).toBe("Favorites");
+    const names = screen.getAllByRole("link").map((a) => a.textContent);
+    expect(names.slice(0, 2)).toEqual(["Globle", "Wordle"]);
+    expect(names.filter((n) => n === "Wordle")).toHaveLength(1);
+    expect(screen.getAllByRole("listitem")).toHaveLength(GAMES.length);
+
+    fireEvent.change(screen.getByLabelText("Search games"), { target: { value: "w" } });
+    expect(screen.queryByText("Favorites")).toBeNull();
+  });
 });

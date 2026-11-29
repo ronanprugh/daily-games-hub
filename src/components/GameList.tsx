@@ -12,18 +12,47 @@ export interface GameListSection {
   games: { game: Game; today: TodayEntry | null; stats: GameStats }[];
 }
 
+function searched(sections: GameListSection[], query: string): GameListSection[] {
+  return sections
+    .map((s) => ({ ...s, games: s.games.filter((g) => matchesSearch(g.game, query)) }))
+    .filter((s) => s.games.length > 0);
+}
+
+/**
+ * Favourites first, and moved rather than copied: a game listed twice would
+ * have two paste boxes with separate drafts. A search puts every game back in
+ * its own section.
+ */
+function withFavorites(
+  sections: GameListSection[],
+  favorites: string[],
+): GameListSection[] {
+  if (favorites.length === 0) return sections;
+  const all = sections.flatMap((s) => s.games);
+  const picked = favorites.flatMap((slug) => all.filter((g) => g.game.slug === slug));
+  const taken = new Set(picked.map((g) => g.game.slug));
+  const rest = sections
+    .map((s) => ({ ...s, games: s.games.filter((g) => !taken.has(g.game.slug)) }))
+    .filter((s) => s.games.length > 0);
+  return [{ key: "favorites", label: "Favorites", games: picked }, ...rest].filter(
+    (s) => s.games.length > 0,
+  );
+}
+
 /** The game rows, grouped by section, filtered as the search box is typed in. */
 export function GameList({
   sections,
   day,
+  favorites = [],
 }: {
   sections: GameListSection[];
   day: string;
+  /** Slugs, most played first. Shown on top until a search is typed. */
+  favorites?: string[];
 }) {
   const [query, setQuery] = useState("");
-  const shown = sections
-    .map((s) => ({ ...s, games: s.games.filter((g) => matchesSearch(g.game, query)) }))
-    .filter((s) => s.games.length > 0);
+  const shown =
+    query.trim() === "" ? withFavorites(sections, favorites) : searched(sections, query);
 
   return (
     <>
