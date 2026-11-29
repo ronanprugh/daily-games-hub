@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:ci": "vitest run",
-    "db:migrate": "tsx db/migrate.mts"
+    "db:migrate": "tsx db/migrate.mts",
+    "reset-password": "tsx scripts/reset-password.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
