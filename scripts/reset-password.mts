@@ -1,13 +1,17 @@
 /**
  * Sets a new password for an existing user, for when it has been forgotten.
  *
- *   DATABASE_URL=... pnpm reset-password <username>
+ *   pnpm reset-password [username]
+ *
+ * Asks for the username if it is not given, and for the database URL (echo
+ * off) if DATABASE_URL is not set.
  *
  * The password is read from the terminal with echo off and never appears in
  * argv, the shell history, or the environment. Every session that user holds
  * is deleted, so any device still signed in with the old password is signed
  * out.
  */
+import { createInterface } from "node:readline/promises";
 import { neon } from "@neondatabase/serverless";
 import { hashPassword, validateCredentials } from "../src/lib/password";
 
@@ -44,10 +48,17 @@ function askHidden(prompt: string): Promise<string> {
   });
 }
 
-const username = process.argv[2];
-const url = process.env.DATABASE_URL;
-if (!username) throw new Error("Usage: pnpm reset-password <username>");
-if (!url) throw new Error("Set DATABASE_URL first.");
+async function ask(prompt: string): Promise<string> {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question(prompt);
+  rl.close();
+  return answer.trim();
+}
+
+const username = process.argv[2] ?? (await ask("Username: "));
+const url = process.env.DATABASE_URL || (await askHidden("Database URL: ")).trim();
+if (!username) throw new Error("No username given.");
+if (!url) throw new Error("No database URL given.");
 
 const sql = neon(url);
 const users = (await sql`
