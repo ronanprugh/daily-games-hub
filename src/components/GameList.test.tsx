@@ -68,4 +68,21 @@ describe("GameList search", () => {
     fireEvent.change(screen.getByLabelText("Search games"), { target: { value: "w" } });
     expect(screen.queryByText("Favorites")).toBeNull();
   });
+
+  it("logs an earlier day from a row's button", () => {
+    render(<GameList sections={sections} day={day} />);
+    const row = screen.getByLabelText("Score for Wordle").closest("li");
+    if (!row) throw new Error("no row");
+    const toggle = Array.from(row.querySelectorAll("button")).find(
+      (b) => b.textContent === "Earlier day",
+    );
+    if (!toggle) throw new Error("no Earlier day button");
+    fireEvent.click(toggle);
+    const picker = screen.getByLabelText("Day to log Wordle for") as HTMLInputElement;
+    expect(picker.value).toBe("2026-11-28");
+    expect(picker.max).toBe(day);
+    expect(toggle.textContent).toBe("Today");
+    fireEvent.click(toggle);
+    expect(screen.queryByLabelText("Day to log Wordle for")).toBeNull();
+  });
 });

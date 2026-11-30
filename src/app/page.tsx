@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { dayIn, TZ_COOKIE } from "../lib/day";
+import { dayIn, formatDay, TZ_COOKIE } from "../lib/day";
 import { currentUser } from "../lib/auth";
 import { sql } from "../lib/db";
 import { signOut } from "./actions";
@@ -62,7 +62,7 @@ export default async function Hub() {
         <div>
           <h1 className="text-2xl font-semibold">Daily Games</h1>
           <p className="text-sm text-[var(--muted)]">
-            {playedToday} of {GAMES.length} done today
+            {formatDay(today)} · {playedToday} of {GAMES.length} done today
           </p>
         </div>
         <form action={signOut}>

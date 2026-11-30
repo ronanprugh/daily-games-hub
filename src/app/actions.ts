@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "../lib/db";
 import { createSession, currentUser, destroySession } from "../lib/auth";
 import { hashPassword, validateCredentials, verifyPassword } from "../lib/password";
 import { GAMES_BY_SLUG } from "../data/games";
 import { extractBoard, parseEntry } from "../lib/share";
+import { dayIn, playDayError, TZ_COOKIE } from "../lib/day";
 
 export interface ActionResult {
   error?: string;
@@ -95,7 +97,9 @@ export async function saveEntry(
 
   const game = GAMES_BY_SLUG.get(slug);
   if (!game) return { error: "Unknown game." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "Bad date." };
+  // The client picks the day, so check it against the player's own today.
+  const dayError = playDayError(day, dayIn((await cookies()).get(TZ_COOKIE)?.value));
+  if (dayError) return { error: dayError };
 
   const outcome = parseEntry(slug, raw);
   if ("error" in outcome) return { error: outcome.error };

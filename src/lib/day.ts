@@ -31,3 +31,34 @@ export function dayIn(tz: string | undefined, now: Date = new Date()): string {
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+/** `day` moved by `n` days. Works on the calendar date alone, so no zone. */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** "Sunday, November 29" — or with `short`, "Nov 29". */
+export function formatDay(day: string, short = false): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(
+    "en-US",
+    short
+      ? { timeZone: "UTC", month: "short", day: "numeric" }
+      : { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" },
+  ).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** How far back a score can be logged. */
+export const MAX_DAYS_BACK = 365;
+
+/**
+ * Why `day` cannot take a score, or null when it can: a real date, not after
+ * the player's today, and no more than a year back.
+ */
+export function playDayError(day: string, today: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || addDays(day, 0) !== day) return "Bad date.";
+  if (day > today) return "That day hasn't happened yet.";
+  if (day < addDays(today, -MAX_DAYS_BACK)) return "That is more than a year ago.";
+  return null;
+}

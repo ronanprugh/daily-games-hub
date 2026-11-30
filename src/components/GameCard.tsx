@@ -5,6 +5,7 @@ import { saveEntry, clearEntry, type ActionResult } from "../app/actions";
 import type { Game } from "../data/games";
 import type { GameStats } from "../lib/stats";
 import { copyText, formatScore } from "../lib/format";
+import { addDays, formatDay } from "../lib/day";
 
 export interface TodayEntry {
   score: number | null;
@@ -58,12 +59,20 @@ export function GameCard({
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
   const [copied, setCopied] = useState(false);
+  // An earlier day to log against, or null for today.
+  const [pastDay, setPastDay] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   // The draft is cleared only on a successful save: a paste that fails to
   // parse stays in the box so it can be fixed rather than re-copied.
   const [saveState, save, saving] = useActionState<ActionResult, FormData>(
     async (prev, form) => {
       const result = await saveEntry(prev, form);
-      if (!result.error) setDraft("");
+      if (!result.error) {
+        setDraft("");
+        const savedFor = String(form.get("day"));
+        setNotice(savedFor === day ? null : `Saved for ${formatDay(savedFor, true)}.`);
+        setPastDay(null);
+      }
       return result;
     },
     {},
@@ -111,7 +120,18 @@ export function GameCard({
           {today !== null ? formatScore(game, today.score, today.solved) : ""}
         </span>
 
-        <div className="flex w-20 shrink-0 sm:order-last justify-end gap-2 pt-1 text-xs text-[var(--muted)]">
+        <div className="flex shrink-0 justify-end gap-2 pt-1 text-xs text-[var(--muted)] sm:order-last sm:w-36">
+          <button
+            type="button"
+            onClick={() => {
+              setNotice(null);
+              setPastDay(pastDay === null ? addDays(day, -1) : null);
+            }}
+            aria-pressed={pastDay !== null}
+            className="hover:underline"
+          >
+            {pastDay === null ? "Earlier day" : "Today"}
+          </button>
           {today !== null ? (
             <>
               <button type="button" onClick={copy} className="hover:underline">
@@ -132,7 +152,21 @@ export function GameCard({
           className="flex basis-full items-start gap-2 pl-7 sm:basis-auto sm:flex-1 sm:pl-0"
         >
           <input type="hidden" name="slug" value={game.slug} />
-          <input type="hidden" name="day" value={day} />
+          {pastDay === null ? (
+            <input type="hidden" name="day" value={day} />
+          ) : (
+            <input
+              type="date"
+              name="day"
+              value={pastDay}
+              max={day}
+              min={addDays(day, -365)}
+              required
+              onChange={(event) => setPastDay(event.target.value)}
+              aria-label={`Day to log ${game.name} for`}
+              className="rounded border border-[var(--line)] bg-white px-1 py-0.5 text-xs"
+            />
+          )}
           {/* A textarea, not an input: shares are multi-line, and an input
               silently flattens the line breaks the parsers read. */}
           <textarea
@@ -142,7 +176,11 @@ export function GameCard({
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder={`paste share or ${typedHint(game)}`}
+            placeholder={
+              pastDay === null
+                ? `paste share or ${typedHint(game)}`
+                : `score for ${pastDay ? formatDay(pastDay, true) : "that day"}`
+            }
             aria-label={`Score for ${game.name}`}
             onKeyDown={(event) => {
               // Cmd/Ctrl+Enter saves; plain Enter is a newline, as pastes need.
@@ -164,6 +202,9 @@ export function GameCard({
       </div>
 
       {error ? <p className="mt-1 pl-7 text-xs text-red-600">{error}</p> : null}
+      {notice && !error ? (
+        <p className="mt-1 pl-7 text-xs text-[var(--muted)]">{notice}</p>
+      ) : null}
     </li>
   );
 }
