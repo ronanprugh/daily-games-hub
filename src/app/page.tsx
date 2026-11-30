@@ -1,15 +1,11 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { dayIn, TZ_COOKIE } from "../lib/day";
 import { currentUser } from "../lib/auth";
 import { sql } from "../lib/db";
 import { signOut } from "./actions";
 import { GAMES } from "../data/games";
-import {
-  favoriteSlugs,
-  isoDay,
-  overallStats,
-  statsForGame,
-  type EntryRow,
-} from "../lib/stats";
+import { favoriteSlugs, overallStats, statsForGame, type EntryRow } from "../lib/stats";
 import { GameList, type GameListSection } from "../components/GameList";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +33,7 @@ export default async function Hub() {
      ORDER BY date_played DESC
   `) as (EntryRow & { raw: string | null })[];
 
-  const today = isoDay(new Date());
+  const today = dayIn((await cookies()).get(TZ_COOKIE)?.value);
   const todayByGame = new Map(
     rows.filter((r) => r.played_on === today).map((r) => [r.game_slug, r]),
   );
