@@ -101,12 +101,12 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     solved: true,
   },
   "nyt-mini": {
-    text: "I solved the 11/16/2026 New York Times Mini Crossword in 0:24!",
-    score: 24,
+    text: "https://www.nytimes.com/shared/v2/mini-xwd.html?d=2026-12-01&t=37&c=3a2f17b5d62d730014d64b84a5517c3b&smid=url-share",
+    score: 37,
     solved: true,
   },
   "nyt-midi": {
-    text: "I solved the 11/18/2026 New York Times Midi Crossword in 2:18!",
+    text: "https://www.nytimes.com/shared/v2/midi-xwd.html?d=2026-12-01&t=138&c=3a2f17b5d62d730014d64b84a5517c3b&smid=url-share",
     score: 138,
     solved: true,
   },
@@ -418,5 +418,32 @@ describe("Tightrope", () => {
     const row = extractBoard(SAMPLES["tightrope"]!.text)!.split(/\s+/);
     expect(row.filter((c) => c === "✅" || c === "💔")).toHaveLength("TIGHTROPE".length);
     expect(row.at(-1)).toBe("🎉");
+  });
+});
+
+describe("NYT Mini and Midi", () => {
+  it("still reads the older 'solved ... in m:ss' sentence", () => {
+    expect(
+      parseEntry(
+        "nyt-mini",
+        "I solved the 11/16/2026 New York Times Mini Crossword in 0:24!",
+      ),
+    ).toEqual({ result: { score: 24, solved: true } });
+    expect(
+      parseEntry(
+        "nyt-midi",
+        "I solved the 11/18/2026 New York Times Midi Crossword in 2:18!",
+      ),
+    ).toEqual({ result: { score: 138, solved: true } });
+  });
+
+  it("reads t wherever it sits in the link's query", () => {
+    const first = "https://www.nytimes.com/shared/v2/mini-xwd.html?t=52&d=2026-12-01";
+    expect(SHARE_PARSERS["nyt-mini"]!(first)).toEqual({ score: 52, solved: true });
+  });
+
+  it("does not take another parameter ending in t for the time", () => {
+    const text = "https://www.nytimes.com/shared/v2/mini-xwd.html?xt=9&d=2026-12-01&t=41";
+    expect(SHARE_PARSERS["nyt-mini"]!(text)).toEqual({ score: 41, solved: true });
   });
 });

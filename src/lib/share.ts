@@ -69,6 +69,20 @@ function connections(text: string): ParsedResult | null {
   return { score: mistakes, solved: correct === 4 };
 }
 
+/**
+ * NYT Mini / Midi. The Share button now gives a link whose `t` is the solve
+ * time in seconds: `.../shared/v2/mini-xwd.html?d=2026-12-01&t=37&c=...`.
+ * The older sentence, "I solved the ... Mini Crossword in 0:24!", still parses.
+ */
+function nytCrossword(kind: "mini" | "midi", text: string): ParsedResult | null {
+  const link = new RegExp(`${kind}-xwd\\.html\\?(?:\\S*?&)?t=(\\d+)`, "i").exec(text);
+  if (link?.[1]) return { score: Number(link[1]), solved: true };
+  const line = new RegExp(`${kind} Crossword in (\\d+:\\d{2}(?::\\d{2})?)`, "i").exec(
+    text,
+  );
+  return line?.[1] ? { score: clock(line[1]), solved: true } : null;
+}
+
 export const SHARE_PARSERS: Record<string, ShareParser> = {
   wordle: (t) => fraction(/\bWordle\s+[\d,]+\s+([1-6X])\/6\*?/i.exec(t)),
 
@@ -151,15 +165,9 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
 
   connections,
 
-  "nyt-mini": (t) => {
-    const m = /Mini Crossword in (\d+:\d{2}(?::\d{2})?)/i.exec(t);
-    return m?.[1] ? { score: clock(m[1]), solved: true } : null;
-  },
+  "nyt-mini": (t) => nytCrossword("mini", t),
 
-  "nyt-midi": (t) => {
-    const m = /Midi Crossword in (\d+:\d{2}(?::\d{2})?)/i.exec(t);
-    return m?.[1] ? { score: clock(m[1]), solved: true } : null;
-  },
+  "nyt-midi": (t) => nytCrossword("midi", t),
 
   "spelling-bee": (t) => {
     // Shared as a badge link: ...bee.html?d=...&p=130&r=Genius...
