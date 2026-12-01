@@ -29,6 +29,14 @@ describe("gameRow", () => {
     });
   });
 
+  it("ranks GeoDraft's points lower-is-better, with no stated worst", () => {
+    expect(row("planetle-geodraft")).toMatchObject({
+      scoring_unit: "points",
+      lower_is_better: true,
+      worst_points: null,
+    });
+  });
+
   it("carries a display unit for points that have one", () => {
     expect(row("farflung").display_unit).toBe("km");
     expect(row("plain").display_unit).toBe("m");

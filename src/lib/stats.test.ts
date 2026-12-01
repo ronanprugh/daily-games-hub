@@ -139,6 +139,18 @@ describe("statsForGame", () => {
     expect(statsForGame("krillion", rows, "2026-11-26").best).toBe(360);
   });
 
+  it("takes the LOWEST GeoDraft total as best, though it is points", () => {
+    // GeoDraft's points are a sum of ranks: 96 beats 111.
+    const draft = (played_on: string, score: number) => ({
+      game_slug: "planetle-geodraft",
+      played_on,
+      solved: true,
+      score,
+    });
+    const plays = [draft("2026-11-30", 111), draft("2026-12-01", 96)];
+    expect(statsForGame("planetle-geodraft", plays, "2026-12-01").best).toBe(96);
+  });
+
   it("averages only the solved attempts", () => {
     expect(statsForGame("wordle", rows, "2026-11-26").average).toBeCloseTo(3.5);
   });
