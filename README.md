@@ -17,7 +17,8 @@ it scores, because they genuinely differ:
 | Scoring          | Games                                                                             | Direction     |
 | ---------------- | --------------------------------------------------------------------------------- | ------------- |
 | guesses out of N | Wordle, Poople, Flagle, Worldle, Globle, Sedecordle, La palabra del día, Contexto | lower better  |
-| points           | Krillion, Word500, TimeGuessr, Spelling Bee, GeoDraft, Tightrope                  | higher better |
+| points           | Krillion, Word500, TimeGuessr, Spelling Bee, Tightrope                            | higher better |
+| points (ranks)   | GeoDraft                                                                          | lower better  |
 | time             | NYT Mini, NYT Midi, Planetle GeoGrid                                              | lower better  |
 | distance         | Farflung, Plain                                                                   | lower better  |
 | over par         | Travle                                                                            | lower better  |

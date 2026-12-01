@@ -16,8 +16,11 @@
 export type Scoring =
   /** Guesses used, out of `max`. Lower is better. X = failed. */
   | { kind: "guesses"; max: number }
-  /** Raw points, out of `max` when the game has a ceiling. Higher is better. */
-  | { kind: "points"; max?: number; unit?: string }
+  /**
+   * Raw points, out of `max` when the game has a ceiling. Higher is better,
+   * unless `lowerIsBetter` — GeoDraft's points are a sum of ranks.
+   */
+  | { kind: "points"; max?: number; unit?: string; lowerIsBetter?: boolean }
   /** Completion time. Lower is better. Stored as seconds. */
   | { kind: "time" }
   /** Moves over par, as travle's `+2`. Lower is better; 0 is perfect. */
@@ -234,11 +237,12 @@ export const GAMES: Game[] = [
     name: "Planetle — GeoDraft",
     url: "https://planetle.earth/daily/geodraft",
     category: "geo",
-    scoring: { kind: "points" },
+    scoring: { kind: "points", lowerIsBetter: true },
     bestPoints: null,
     verified: true,
     seenInChat: true,
     threadPosts: 2,
+    note: "Lower is better: each of 8 categories scores the drafted country's rank in it, and a bonus (negative) comes off the total. Confirmed on 2026-12-01's results page: draft 127, bonus -16, score 111, against a perfect strategy of 96.",
   },
 
   // ---- nyt --------------------------------------------------------------
@@ -317,9 +321,10 @@ export const GAMES: Game[] = [
 
 export const GAMES_BY_SLUG = new Map(GAMES.map((g) => [g.slug, g]));
 
-/** Lower is better for every scoring kind except points. */
+/** Lower is better for every scoring kind except points, unless points say so. */
 export function lowerIsBetter(scoring: Scoring): boolean {
-  return scoring.kind !== "points" && scoring.kind !== "done";
+  if (scoring.kind === "points") return scoring.lowerIsBetter === true;
+  return scoring.kind !== "done";
 }
 
 /** The `games` table row for a catalogue entry, minus `has_share_parser`. */
@@ -355,7 +360,9 @@ export function gameRow(game: Game, sortOrder: number): GameRow {
 
   let worst: number | null = null;
   if ((s.kind === "guesses" || s.kind === "mistakes") && s.max < 999) worst = s.max;
-  if (s.kind === "points") worst = 0;
+  // Zero is the floor of a higher-is-better total; a lower-is-better one has
+  // no stated worst.
+  if (s.kind === "points" && !s.lowerIsBetter) worst = 0;
 
   return {
     id: game.slug,
