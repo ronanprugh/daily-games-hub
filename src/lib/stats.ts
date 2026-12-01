@@ -138,7 +138,7 @@ export function overallStats(rows: EntryRow[], today: string): OverallStats {
 export function favoriteSlugs(
   rows: EntryRow[],
   today: string,
-  { days = 30, limit = 5 }: { days?: number; limit?: number } = {},
+  { days = 30, limit = 12 }: { days?: number; limit?: number } = {},
 ): string[] {
   let cutoff = today;
   for (let i = 1; i < days; i += 1) cutoff = dayBefore(cutoff);

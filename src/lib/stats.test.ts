@@ -202,10 +202,11 @@ describe("favoriteSlugs", () => {
   });
 
   it("breaks ties toward the more recently played, and caps the list", () => {
-    const rows = ["a", "b", "c", "d", "e", "f"].map((slug, i) =>
-      play(slug, `2026-11-${String(20 + i).padStart(2, "0")}`),
+    const slugs = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"];
+    const rows = slugs.map((slug, i) =>
+      play(slug, `2026-11-${String(10 + i).padStart(2, "0")}`),
     );
-    expect(favoriteSlugs(rows, "2026-11-29")).toEqual(["f", "e", "d", "c", "b"]);
+    expect(favoriteSlugs(rows, "2026-11-29")).toEqual(slugs.slice(1).reverse());
   });
 
   it("has no favourites for a new account", () => {
