@@ -199,6 +199,18 @@ export const GAMES: Game[] = [
     note: "Five rounds scored by answer rarity: Farflung 100, Elusive 85, Rare 70, Uncommon 55, Common 40, Miss 0. The km is flavour.",
   },
   {
+    slug: "maptap",
+    name: "MapTap",
+    url: "https://maptap.gg",
+    category: "geo",
+    scoring: { kind: "points", max: 1000 },
+    bestPoints: 1000,
+    verified: true,
+    seenInChat: false,
+    threadPosts: 0,
+    note: "Five taps on a map, each scored 0-100 for closeness. Later rounds count double and triple (weights 1, 1, 2, 3, 3), so the final score is out of 1000. Shares 'www.maptap.gg October 7', the five round scores with emoji, then 'Final score: 940'.",
+  },
+  {
     slug: "plain",
     name: "Plain",
     url: "https://playplain.app",

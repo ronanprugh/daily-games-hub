@@ -75,6 +75,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 280,
     solved: true,
   },
+  maptap: {
+    text: "www.maptap.gg October 7\n100🎯 94🏅 97🔥 90👑 94🏅\nFinal score: 940",
+    score: 940,
+    solved: true,
+  },
   plain: {
     text: "Plain #38 ✈️ 6,112 m\n🎯🟥🟥🎯🎯🟥🎯\nTop 10% today\nCan you beat me? 👇",
     score: 6112,
@@ -445,5 +450,23 @@ describe("NYT Mini and Midi", () => {
   it("does not take another parameter ending in t for the time", () => {
     const text = "https://www.nytimes.com/shared/v2/mini-xwd.html?xt=9&d=2026-12-01&t=41";
     expect(SHARE_PARSERS["nyt-mini"]!(text)).toEqual({ score: 41, solved: true });
+  });
+});
+
+describe("MapTap", () => {
+  it("weights the five rounds 1, 1, 2, 3, 3 into the final score", () => {
+    // Taken from a real public share: the round scores reproduce the total
+    // only under these weights, which is also what makes the ceiling 1000.
+    const text = SAMPLES["maptap"]!.text;
+    const rounds = (extractBoard(text) ?? "").match(/\d+/g)!.map(Number);
+    expect(rounds).toHaveLength(5);
+    const weighted = [1, 1, 2, 3, 3].reduce((n, w, i) => n + w * rounds[i]!, 0);
+    expect(parseEntry("maptap", text)).toEqual({
+      result: { score: weighted, solved: true },
+    });
+  });
+
+  it("is not mistaken for another game's share", () => {
+    expect(detectGame(SAMPLES["maptap"]!.text)).toBe("maptap");
   });
 });
