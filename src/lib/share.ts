@@ -142,6 +142,12 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
     return m?.[1] ? { score: Number(m[1]), solved: true } : null;
   },
 
+  maptap: (t) => {
+    // "www.maptap.gg October 7", five round scores, "Final score: 940".
+    const m = /maptap\.gg[\s\S]*?Final score:\s*([\d,]+)/i.exec(t);
+    return m?.[1] ? { score: num(m[1]), solved: true } : null;
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;
