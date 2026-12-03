@@ -211,6 +211,18 @@ export const GAMES: Game[] = [
     note: "Five taps on a map, each scored 0-100 for closeness. Later rounds count double and triple (weights 1, 1, 2, 3, 3), so the final score is out of 1000. Shares 'www.maptap.gg October 7', the five round scores with emoji, then 'Final score: 940'.",
   },
   {
+    slug: "factmap",
+    name: "FactMap",
+    url: "https://www.factmap.world",
+    category: "geo",
+    scoring: { kind: "points", max: 5000 },
+    bestPoints: 5000,
+    verified: true,
+    seenInChat: false,
+    threadPosts: 0,
+    note: "Five facts a day, each a pin on the map scored up to 1,000 for closeness; a hint caps that round at 750. The site shows 'Score 3 450 / 5 000'. No share format seen yet, so it takes a typed score.",
+  },
+  {
     slug: "plain",
     name: "Plain",
     url: "https://playplain.app",

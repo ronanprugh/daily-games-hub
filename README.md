@@ -10,14 +10,14 @@ established for ScoreMate).
 
 ## The games
 
-23 of them, in `src/data/games.ts`. The list is not generic — it is what the
+24 of them, in `src/data/games.ts`. The list is not generic — it is what the
 group chat actually plays, and every URL was verified. Each game declares how
 it scores, because they genuinely differ:
 
 | Scoring          | Games                                                                             | Direction     |
 | ---------------- | --------------------------------------------------------------------------------- | ------------- |
 | guesses out of N | Wordle, Poople, Flagle, Worldle, Globle, Sedecordle, La palabra del día, Contexto | lower better  |
-| points           | Krillion, Word500, TimeGuessr, MapTap, Spelling Bee, Tightrope                    | higher better |
+| points           | Krillion, Word500, TimeGuessr, MapTap, FactMap, Spelling Bee, Tightrope           | higher better |
 | points (ranks)   | GeoDraft                                                                          | lower better  |
 | time             | NYT Mini, NYT Midi, Planetle GeoGrid                                              | lower better  |
 | distance         | Farflung, Plain                                                                   | lower better  |

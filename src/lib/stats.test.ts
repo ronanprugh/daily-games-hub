@@ -85,6 +85,21 @@ describe("parseScore", () => {
     });
   });
 
+  it("reads points grouped by spaces, as FactMap prints them", () => {
+    expect(parseScore(scoringFor("factmap"), "3 450 / 5 000")).toEqual({
+      score: 3450,
+      solved: true,
+    });
+    expect(parseScore(scoringFor("factmap"), "4\u202F120")).toEqual({
+      score: 4120,
+      solved: true,
+    });
+    expect(parseScore(scoringFor("factmap"), "980")).toEqual({
+      score: 980,
+      solved: true,
+    });
+  });
+
   it("reads a distance with its unit attached", () => {
     expect(parseScore(scoringFor("farflung"), "280 km")).toEqual({
       score: 280,
