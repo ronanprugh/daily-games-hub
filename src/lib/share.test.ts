@@ -55,6 +55,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 2,
     solved: true,
   },
+  flagpie: {
+    text: "Flagpie (3 Dec 2026)\nSolved in 3/5 guesses ✅\nCurrent streak: 4 🔥\n\nGuess 1: ❌\nGuess 2: ❌\nGuess 3: ✅\n\nCan you beat me? flagpie.net",
+    score: 3,
+    solved: true,
+  },
   worldle: {
     text: "#Worldle #1764 (20.11.2026) 3/6 (100%)\n🟩🟩🟨⬜⬜⬅️\n🟩🟩🟩🟩🟩🎉",
     score: 3,
@@ -468,5 +473,44 @@ describe("MapTap", () => {
 
   it("is not mistaken for another game's share", () => {
     expect(detectGame(SAMPLES["maptap"]!.text)).toBe("maptap");
+  });
+});
+
+describe("MapTap's other share shapes", () => {
+  const rounds = "93🏆 83🎓 95👑 76😁 99🔥";
+
+  it("reads the Discord button's header and the hidden-link header", () => {
+    for (const host of ["<https://maptap.gg>", "MapTap"]) {
+      const text = `${host} December 3\n${rounds}\nFinal score: 868`;
+      expect(parseEntry("maptap", text), host).toEqual({
+        result: { score: 868, solved: true },
+      });
+    }
+  });
+
+  it("reads a streak line and an Antipode! suffix", () => {
+    const text = `www.maptap.gg December 3\n${rounds}\nFinal score: 868 Antipode!\n🔥 4 day streak`;
+    expect(SHARE_PARSERS["maptap"]!(text)).toEqual({ score: 868, solved: true });
+  });
+
+  it("does not take a player map's score for the daily", () => {
+    const text = `Capitals by someone\n${rounds}\nFinal score: 868\nwww.maptap.gg/m/abc123`;
+    expect(SHARE_PARSERS["maptap"]!(text)).toBeNull();
+  });
+});
+
+describe("Flagpie", () => {
+  it("reads a loss", () => {
+    const text =
+      "Flagpie (3 Dec 2026)\nDidn’t get it this time ❌\nCurrent streak: 0 🔥\n\nGuess 1: ❌\nGuess 2: ❌\nGuess 3: ❌\nGuess 4: ❌\nGuess 5: ❌\nDidn't find it in time ❌\n\nCan you beat me? flagpie.net";
+    expect(parseEntry("flagpie", text)).toEqual({
+      result: { score: null, solved: false },
+    });
+  });
+
+  it("keeps the guess rows as board, not the streak or the score line", () => {
+    expect(extractBoard(SAMPLES["flagpie"]!.text)).toBe(
+      "Guess 1: ❌\nGuess 2: ❌\nGuess 3: ✅",
+    );
   });
 });

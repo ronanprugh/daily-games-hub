@@ -120,6 +120,18 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
 
   flagle: (t) => fraction(/#?Flagle\s+#\d+[^\n]*?\b([1-6X])\/6/i.exec(t)),
 
+  flagpie: (t) => {
+    // From flagpie.net's generateShareText(): "Flagpie (3 Dec 2026)", then
+    // "Solved in 3/5 guesses ✅" or "Didn't get it this time ❌".
+    const head = /\bFlagpie\s*\([^)\n]*\)/i.exec(t);
+    if (!head) return null;
+    const rest = t.slice(head.index + head[0].length);
+    const won = /Solved in\s+(\d+)\s*\/\s*5\s+guess/i.exec(rest);
+    if (won?.[1]) return { score: Number(won[1]), solved: true };
+    if (/Didn['’]t get it this time/i.test(rest)) return { score: null, solved: false };
+    return null;
+  },
+
   worldle: (t) => fraction(/#?Worldle\s+#\d+[^\n]*?\b([1-6X])\/6/i.exec(t)),
 
   travle: (t) => {
@@ -143,8 +155,15 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
   },
 
   maptap: (t) => {
-    // "www.maptap.gg October 7", five round scores, "Final score: 940".
-    const m = /maptap\.gg[\s\S]*?Final score:\s*([\d,]+)/i.exec(t);
+    // The daily share opens with the host and the date: "www.maptap.gg
+    // October 7", "<https://maptap.gg> October 7" from the Discord button, or
+    // "MapTap October 7" with the link hidden. Then the rounds and "Final
+    // score: 940". Player maps and Best Of maps put a title there instead of a
+    // date, so they are not read as the daily.
+    const m =
+      /(?:www\.maptap\.gg|<https:\/\/maptap\.gg>|\bMapTap)[ \t]+\p{L}+[ \t]+\d{1,2}[ \t]*\n[\s\S]*?Final score:\s*([\d,]+)/iu.exec(
+        t,
+      );
     return m?.[1] ? { score: num(m[1]), solved: true } : null;
   },
 
@@ -265,8 +284,14 @@ export function extractBoard(text: string): string | null {
     .filter((line) => EMOJI.test(line) && !/https?:\/\//i.test(line))
     // A line with words in it is a caption ("Can you beat me? 👇",
     // "🔥 2-day streak"), not board — unless it is a numbered round row,
-    // which is how TimeGuessr lays out its board ("1️⃣ 🏆6,779 · 📅 1y").
-    .filter((line) => !/[A-Za-z]{2,}/.test(line) || /^\s*\d\uFE0F?\u20E3/u.test(line))
+    // which is how TimeGuessr lays out its board ("1️⃣ 🏆6,779 · 📅 1y"), or
+    // one of Flagpie's "Guess 2: ❌" rows.
+    .filter(
+      (line) =>
+        !/[A-Za-z]{2,}/.test(line) ||
+        /^\s*\d\uFE0F?\u20E3/u.test(line) ||
+        /^\s*Guess \d+:/.test(line),
+    )
     .map((line) => line.trimEnd());
   return kept.length > 0 ? kept.join("\n") : null;
 }

@@ -165,6 +165,18 @@ export const GAMES: Game[] = [
     note: "One tile per guess. '+N' is N guesses over the optimal route; a perfect day prints '+0' with or without '(Perfect)'. '(N away)' is read as a failure from its wording. A '(2 hints)' suffix is stored as printed: whether hints already add to +N is unknown.",
   },
   {
+    slug: "flagpie",
+    name: "Flagpie",
+    url: "https://flagpie.net",
+    category: "geo",
+    scoring: { kind: "guesses", max: 5 },
+    bestPoints: 1,
+    verified: true,
+    seenInChat: false,
+    threadPosts: 0,
+    note: "Name the country from a pie chart of its flag's colours, in five guesses; each miss unlocks a hint. Shares 'Solved in 3/5 guesses', or 'Didn't get it this time' for a loss. Format read from the game's own share code, 2026-12-03.",
+  },
+  {
     slug: "worldle",
     name: "Worldle",
     url: "https://worldle.teuteuf.fr",
@@ -208,7 +220,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: false,
     threadPosts: 0,
-    note: "Five taps on a map, each scored 0-100 for closeness. Later rounds count double and triple (weights 1, 1, 2, 3, 3), so the final score is out of 1000. Shares 'www.maptap.gg October 7', the five round scores with emoji, then 'Final score: 940'.",
+    note: "Five taps on a map, each scored 0-100 for closeness. Later rounds count double and triple (weights 1, 1, 2, 3, 3), so the final score is out of 1000. Shares 'www.maptap.gg October 7' (or '<https://maptap.gg>', or a bare 'MapTap' with the link hidden), the five round scores, then 'Final score: 940'. Weights confirmed in the game's own code, 2026-12-03.",
   },
   {
     slug: "factmap",
