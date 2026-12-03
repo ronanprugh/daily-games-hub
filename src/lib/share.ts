@@ -167,6 +167,18 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
     return m?.[1] ? { score: num(m[1]), solved: true } : null;
   },
 
+  factmap: (t) => {
+    // "FactMap · Dec 3, 2026 🌍", five "🟡 712" rows, then "3,975 / 5,000 ·
+    // Navigator". Thousands may come grouped by a space, as the site prints.
+    const m =
+      /\bFactMap\b[\s\S]*?(\d{1,3}(?:[, \u00A0\u202F]\d{3})+|\d+)\s*\/\s*5[, \u00A0\u202F]?000\b/iu.exec(
+        t,
+      );
+    return m?.[1]
+      ? { score: num(m[1].replace(/[ \u00A0\u202F]/g, "")), solved: true }
+      : null;
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;
@@ -222,7 +234,7 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
  * Listed explicitly so a new game cannot silently ship without a parser —
  * share.test.ts checks every catalogue slug is in exactly one of the two.
  */
-export const NO_SHARE_FORMAT = new Set<string>(["factmap"]);
+export const NO_SHARE_FORMAT = new Set<string>();
 
 /** Which game a pasted share belongs to, if any parser recognises it. */
 export function detectGame(text: string): string | null {

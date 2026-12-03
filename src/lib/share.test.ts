@@ -85,6 +85,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 940,
     solved: true,
   },
+  factmap: {
+    text: "FactMap · Dec 3, 2026 🌍\n\n🟡 712\n🟢 917\n🟡 792\n🟡 673\n🟢 881\n\n3,975 / 5,000 · Navigator\nwww.factmap.world/",
+    score: 3975,
+    solved: true,
+  },
   plain: {
     text: "Plain #38 ✈️ 6,112 m\n🎯🟥🟥🎯🎯🟥🎯\nTop 10% today\nCan you beat me? 👇",
     score: 6112,
@@ -512,5 +517,21 @@ describe("Flagpie", () => {
     expect(extractBoard(SAMPLES["flagpie"]!.text)).toBe(
       "Guess 1: ❌\nGuess 2: ❌\nGuess 3: ✅",
     );
+  });
+});
+
+describe("FactMap", () => {
+  it("adds its five rows, unweighted, into the total", () => {
+    // Confirmed 2026-12-03 from a real share.
+    const text = SAMPLES["factmap"]!.text;
+    const rows = (extractBoard(text) ?? "").split("\n");
+    expect(rows).toHaveLength(5);
+    const sum = rows.reduce((n, row) => n + Number(/(\d+)\s*$/.exec(row)?.[1] ?? 0), 0);
+    expect(parseEntry("factmap", text)).toEqual({ result: { score: sum, solved: true } });
+  });
+
+  it("reads a total grouped by spaces, as the site prints it", () => {
+    const text = "FactMap · Dec 3, 2026 🌍\n🟡 712\n3 975 / 5 000 · Navigator";
+    expect(SHARE_PARSERS["factmap"]!(text)).toEqual({ score: 3975, solved: true });
   });
 });
