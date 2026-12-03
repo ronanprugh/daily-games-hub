@@ -203,7 +203,7 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
  * Listed explicitly so a new game cannot silently ship without a parser —
  * share.test.ts checks every catalogue slug is in exactly one of the two.
  */
-export const NO_SHARE_FORMAT = new Set<string>();
+export const NO_SHARE_FORMAT = new Set<string>(["factmap"]);
 
 /** Which game a pasted share belongs to, if any parser recognises it. */
 export function detectGame(text: string): string | null {

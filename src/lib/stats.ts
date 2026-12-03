@@ -199,9 +199,11 @@ export function parseScore(
       return m ? { score: Number(m[1]), solved: true } : null;
     }
     case "points": {
-      const m = /^([\d,]+(?:\.\d+)?)/.exec(text);
+      // Thousands may be grouped by commas or by spaces: FactMap prints its
+      // score as "3 450 / 5 000", and reading that as 3 would be silent.
+      const m = /^((?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|[\d,]+)(?:\.\d+)?)/.exec(text);
       if (!m) return null;
-      const n = Number((m[1] as string).replace(/,/g, ""));
+      const n = Number((m[1] as string).replace(/[, \u00A0\u202F]/g, ""));
       return Number.isFinite(n) ? { score: n, solved: true } : null;
     }
   }
