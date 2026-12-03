@@ -232,7 +232,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: false,
     threadPosts: 0,
-    note: "Five facts a day, each a pin on the map scored up to 1,000 for closeness; a hint caps that round at 750. The site shows 'Score 3 450 / 5 000'. No share format seen yet, so it takes a typed score.",
+    note: "Five facts a day, each a pin on the map scored up to 1,000 for closeness; a hint caps that round at 750. Shares 'FactMap · Dec 3, 2026 🌍', one '🟡 712' row per fact (unweighted: the rows sum to the total), then '3,975 / 5,000 · Navigator' (the rank title). The site itself prints '3 450 / 5 000'.",
   },
   {
     slug: "plain",
