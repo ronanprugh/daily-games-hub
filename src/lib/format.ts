@@ -123,6 +123,28 @@ export function copyText(
   return grid ? `${line}\n\n${grid}` : line;
 }
 
+/**
+ * An example of the short typed form, for when there is no share to paste:
+ * what goes after the game's name in the entry box.
+ */
+export function typedHint(game: Game): string {
+  const s = game.scoring;
+  switch (s.kind) {
+    case "guesses":
+      return s.max < 999 ? `4/${s.max}` : "12";
+    case "mistakes":
+      return "1";
+    case "time":
+      return "0:24";
+    case "par":
+      return "+2";
+    case "points":
+      return s.max ? String(Math.round((s.max * 0.7) / 10) * 10) : "360";
+    case "done":
+      return "";
+  }
+}
+
 /** Search-box match: every word typed must appear in the game's name. */
 export function matchesSearch(game: Game, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
