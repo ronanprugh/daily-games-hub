@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dayIn, formatDay, TZ_COOKIE } from "../lib/day";
@@ -65,11 +66,14 @@ export default async function Hub() {
             {formatDay(today)} · {playedToday} of {GAMES.length} done today
           </p>
         </div>
-        <form action={signOut}>
-          <button className="text-sm text-[var(--muted)] hover:underline">
-            Sign out, {user.username}
-          </button>
-        </form>
+        <div className="flex items-baseline gap-4 text-sm text-[var(--muted)]">
+          <Link href="/history" className="hover:underline">
+            History
+          </Link>
+          <form action={signOut}>
+            <button className="hover:underline">Sign out, {user.username}</button>
+          </form>
+        </div>
       </header>
 
       <p className="mb-4 text-sm text-[var(--muted)]">
