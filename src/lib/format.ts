@@ -32,12 +32,85 @@ export function formatScore(game: Game, score: number | null, solved: boolean): 
   }
 }
 
+/** ⬜ is a tile whose real colour a typed score cannot tell. */
+const UNKNOWN = "⬜";
+
+/**
+ * Row-per-guess games: what a missed guess and the winning guess look like.
+ * A miss's real colours are unknown, so it is all ⬜; the winning row is the
+ * one row whose look the score does fix.
+ */
+const GUESS_ROWS: Record<string, { miss: string; hit: string }> = {
+  wordle: { miss: UNKNOWN.repeat(5), hit: "🟩".repeat(5) },
+  "la-palabra-del-dia": { miss: UNKNOWN.repeat(5), hit: "🟩".repeat(5) },
+  worldle: { miss: UNKNOWN.repeat(5), hit: `${"🟩".repeat(5)}🎉` },
+  // Word500 rows are counts: right spot, wrong spot, absent. A win is 5-0-0.
+  word500: { miss: UNKNOWN.repeat(3), hit: "5️⃣0️⃣0️⃣" },
+};
+
+/** Guess-count games drawn as one tile per guess on a single line. */
+const GUESS_LINE = new Set(["flagle", "globle", "contexto"]);
+
+/** A single line longer than this stops being a grid anyone wants pasted. */
+const MAX_LINE = 20;
+
+const CONNECTIONS_GROUPS = ["🟨🟨🟨🟨", "🟩🟩🟩🟩", "🟦🟦🟦🟦", "🟪🟪🟪🟪"];
+
+/**
+ * The best grid a typed score can stand behind, or null when the number does
+ * not decide one. Only the shape is known: how many guesses, mistakes or
+ * rows. Which letters were yellow, which group fell first, is not, so those
+ * tiles are ⬜ rather than invented colours.
+ */
+export function buildGrid(
+  game: Game,
+  score: number | null,
+  solved: boolean,
+): string | null {
+  const s = game.scoring;
+
+  if (s.kind === "mistakes" && game.slug === "connections") {
+    const used = solved ? score : s.max;
+    if (used === null || !Number.isInteger(used) || used < 0 || used > s.max) return null;
+    const misses = Array<string>(used).fill(UNKNOWN.repeat(4));
+    return (solved ? [...misses, ...CONNECTIONS_GROUPS] : misses).join("\n");
+  }
+
+  if (s.kind !== "guesses") return null;
+  const capped = s.max < 999;
+  // A miss used every guess; a game with no cap has no count to draw.
+  const used = solved ? score : capped ? s.max : null;
+  if (used === null || !Number.isInteger(used) || used < 1) return null;
+  if (capped && used > s.max) return null;
+
+  if (game.slug === "flagpie") {
+    // Flagpie's own share rows, which say no more than the count does.
+    const rows = Array.from({ length: used }, (_, i) => {
+      const won = solved && i === used - 1;
+      return `Guess ${i + 1}: ${won ? "✅" : "❌"}`;
+    });
+    return rows.join("\n");
+  }
+
+  const rows = GUESS_ROWS[game.slug];
+  if (rows) {
+    const misses = Array<string>(solved ? used - 1 : used).fill(rows.miss);
+    return (solved ? [...misses, rows.hit] : misses).join("\n");
+  }
+
+  if (GUESS_LINE.has(game.slug) && used <= MAX_LINE) {
+    return UNKNOWN.repeat(solved ? used - 1 : used) + (solved ? "🟩" : "");
+  }
+  return null;
+}
+
 /**
  * What the Copy button puts on the clipboard.
  *
  * If what was saved is the game's own share text, that exact text comes back,
  * emoji grid and all, ready to paste into the group chat. A typed score
- * ("4/6") has no share text, so it gets a one-line stand-in instead.
+ * ("4/6") has no share text, so it gets a one-line stand-in, with the best
+ * grid that score can build under it.
  */
 export function copyText(
   game: Game,
@@ -45,7 +118,9 @@ export function copyText(
 ): string {
   const raw = entry.raw?.trim();
   if (raw && SHARE_PARSERS[game.slug]?.(raw)) return raw;
-  return `${game.name}: ${formatScore(game, entry.score, entry.solved)}`;
+  const line = `${game.name}: ${formatScore(game, entry.score, entry.solved)}`;
+  const grid = buildGrid(game, entry.score, entry.solved);
+  return grid ? `${line}\n\n${grid}` : line;
 }
 
 /** Search-box match: every word typed must appear in the game's name. */
