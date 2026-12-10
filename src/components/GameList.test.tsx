@@ -27,7 +27,7 @@ const sections: GameListSection[] = [
 const rowNames = () =>
   screen
     .getAllByRole("listitem")
-    .map((li) => li.querySelector("button span")?.textContent ?? "");
+    .map((li) => li.querySelector("a span")?.firstChild?.textContent?.trim() ?? "");
 
 describe("GameList search", () => {
   it("shows every game with an empty search", () => {
@@ -78,12 +78,21 @@ describe("the single entry box", () => {
   it("gets a game's name when its row is tapped, and swaps it on another tap", () => {
     render(<GameList sections={sections} day={day} />);
     const box = screen.getByLabelText("Score entry") as HTMLTextAreaElement;
-    fireEvent.click(screen.getByRole("button", { name: /^Wordle/ }));
+    fireEvent.click(screen.getByRole("link", { name: "Play Wordle" }));
     expect(box.value).toBe("Wordle ");
 
     fireEvent.change(box, { target: { value: "Wordle 4/6" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Worldle/ }));
+    fireEvent.click(screen.getByRole("link", { name: "Play Worldle" }));
     expect(box.value).toBe("Worldle 4/6");
+  });
+
+  it("lets a pasted share replace a name left by opening a game", () => {
+    render(<GameList sections={sections} day={day} />);
+    const box = screen.getByLabelText("Score entry") as HTMLTextAreaElement;
+    fireEvent.click(screen.getByRole("link", { name: "Play Wordle" }));
+    const share = "Wordle 1,987 4/6\n\n🟩🟩🟩🟩🟩";
+    fireEvent.paste(box, { clipboardData: { getData: () => share } });
+    expect(box.value).toBe(share);
   });
 
   it("says what it will save as you type", () => {
@@ -96,9 +105,11 @@ describe("the single entry box", () => {
     expect(screen.getByText(/Couldn't tell which game/)).toBeTruthy();
   });
 
-  it("keeps the Play link to the game itself", () => {
+  it("makes each row a link to the game itself, in a new tab", () => {
     render(<GameList sections={sections} day={day} />);
     const play = screen.getByRole("link", { name: "Play Wordle" });
     expect(play.getAttribute("href")).toBe("https://www.nytimes.com/games/wordle");
+    expect(play.getAttribute("target")).toBe("_blank");
+    expect(screen.getAllByRole("link")).toHaveLength(GAMES.length);
   });
 });
