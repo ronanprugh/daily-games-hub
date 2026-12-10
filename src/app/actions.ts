@@ -7,11 +7,15 @@ import { sql } from "../lib/db";
 import { createSession, currentUser, destroySession } from "../lib/auth";
 import { hashPassword, validateCredentials, verifyPassword } from "../lib/password";
 import { GAMES_BY_SLUG } from "../data/games";
-import { extractBoard, parseEntry } from "../lib/share";
-import { dayIn, playDayError, TZ_COOKIE } from "../lib/day";
+import { extractBoard, MAX_RAW_LENGTH } from "../lib/share";
+import { readEntry } from "../lib/entry";
+import { formatScore } from "../lib/format";
+import { dayIn, formatDay, playDayError, TZ_COOKIE } from "../lib/day";
 
 export interface ActionResult {
   error?: string;
+  /** What was saved, in words, e.g. "Wordle 4/6 · today". */
+  saved?: string;
 }
 
 export async function signUp(_prev: ActionResult, form: FormData): Promise<ActionResult> {
@@ -78,9 +82,13 @@ export async function signOut(): Promise<void> {
 }
 
 /**
- * Records (or corrects) one day's result.
+ * Records (or corrects) one day's result from the entry box.
  *
- * Upserts on (user, game, day), so pressing save twice edits rather than
+ * The game, the day and the score all come from the text, read by the same
+ * `readEntry` the box previews with — the form sends nothing else, so there
+ * is nothing for the client to get out of step.
+ *
+ * Upserts on (user, game, day), so saving twice edits rather than
  * duplicating — which is what makes the unique constraint the source of
  * truth for "did I play today".
  */
@@ -91,19 +99,20 @@ export async function saveEntry(
   const user = await currentUser();
   if (!user) return { error: "You are signed out. Sign in and try again." };
 
-  const slug = String(form.get("slug") ?? "");
-  const day = String(form.get("day") ?? "");
-  const raw = String(form.get("score") ?? "");
+  const raw = String(form.get("entry") ?? "")
+    .replace(/\r\n?/g, "\n")
+    .trim();
+  if (raw.length > MAX_RAW_LENGTH) return { error: "That is too long to be a score." };
+
+  const today = dayIn((await cookies()).get(TZ_COOKIE)?.value);
+  const reading = readEntry(raw, today);
+  if ("error" in reading) return { error: reading.error };
+  const { slug, day, result: parsed } = reading;
 
   const game = GAMES_BY_SLUG.get(slug);
   if (!game) return { error: "Unknown game." };
-  // The client picks the day, so check it against the player's own today.
-  const dayError = playDayError(day, dayIn((await cookies()).get(TZ_COOKIE)?.value));
+  const dayError = playDayError(day, today);
   if (dayError) return { error: dayError };
-
-  const outcome = parseEntry(slug, raw);
-  if ("error" in outcome) return { error: outcome.error };
-  const parsed = outcome.result;
 
   await sql()`
     INSERT INTO scores (player_id, game_id, date_played, points, solved, board, raw)
@@ -117,7 +126,10 @@ export async function saveEntry(
            updated_at = now()
   `;
   revalidatePath("/");
-  return {};
+  const when = day === today ? "today" : formatDay(day, true);
+  return {
+    saved: `${game.name} ${formatScore(game, parsed.score, parsed.solved)} · ${when}`,
+  };
 }
 
 export async function clearEntry(

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Game } from "../data/games";
 import type { GameStats } from "../lib/stats";
 import { matchesSearch } from "../lib/format";
+import { withGame } from "../lib/entry";
+import { EntryBox } from "./EntryBox";
 import { GameCard, type TodayEntry } from "./GameCard";
 
 export interface GameListSection {
@@ -19,9 +21,8 @@ function searched(sections: GameListSection[], query: string): GameListSection[]
 }
 
 /**
- * Favourites first, and moved rather than copied: a game listed twice would
- * have two paste boxes with separate drafts. A search puts every game back in
- * its own section.
+ * Favourites first, and moved rather than copied, so no game is listed
+ * twice. A search puts every game back in its own section.
  */
 function withFavorites(
   sections: GameListSection[],
@@ -39,7 +40,10 @@ function withFavorites(
   );
 }
 
-/** The game rows, grouped by section, filtered as the search box is typed in. */
+/**
+ * The entry box, then the game rows, grouped by section and filtered as the
+ * search box is typed in. Tapping a row puts that game's name in the box.
+ */
 export function GameList({
   sections,
   day,
@@ -51,11 +55,28 @@ export function GameList({
   favorites?: string[];
 }) {
   const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState("");
+  const boxRef = useRef<HTMLTextAreaElement>(null);
   const shown =
     query.trim() === "" ? withFavorites(sections, favorites) : searched(sections, query);
 
+  function pick(game: Game) {
+    const next = withGame(draft, game);
+    setDraft(next);
+    // Focus after the new text lands, with the caret at the end, ready for
+    // the score.
+    requestAnimationFrame(() => {
+      const box = boxRef.current;
+      if (!box) return;
+      box.focus();
+      box.setSelectionRange(next.length, next.length);
+    });
+  }
+
   return (
     <>
+      <EntryBox today={day} draft={draft} setDraft={setDraft} boxRef={boxRef} />
+
       <input
         type="search"
         value={query}
@@ -85,6 +106,7 @@ export function GameList({
                 day={day}
                 today={today}
                 stats={stats}
+                onPick={pick}
               />
             ))}
           </ul>
