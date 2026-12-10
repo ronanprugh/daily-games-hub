@@ -22,8 +22,12 @@ function statsLine(game: Game, stats: GameStats): string {
 }
 
 /**
- * One game, one line: done mark, name, today's score, actions. Scores go in
- * through the entry box, not here: tapping the name picks this game there.
+ * One game, one line: done mark, name, today's score, actions.
+ *
+ * The whole row is a link to the game, opening in a new tab. A stretched
+ * link (its ::after covers the row) rather than an <a> wrapping the row,
+ * since Copy and Clear can't sit inside a link; they're raised above it.
+ * Opening a game also puts its name in the entry box, ready for the score.
  */
 export function GameCard({
   game,
@@ -54,7 +58,7 @@ export function GameCard({
   }
 
   return (
-    <li className="border-b border-[var(--line)]">
+    <li className="group relative border-b border-[var(--line)] hover:bg-gray-50">
       <div className="flex items-center gap-x-3">
         <span
           aria-label={today === null ? "not played" : today.solved ? "solved" : "missed"}
@@ -63,33 +67,27 @@ export function GameCard({
           {today === null ? "○" : today.solved ? "✓" : "✗"}
         </span>
 
-        <button
-          type="button"
+        <a
+          href={game.url}
+          target="_blank"
+          rel="noreferrer noopener"
           onClick={() => onPick(game)}
-          className="group min-h-11 min-w-0 flex-1 py-1 text-left"
+          aria-label={`Play ${game.name}`}
+          className="min-h-11 min-w-0 flex-1 py-1 after:absolute after:inset-0 after:content-['']"
         >
           <span className="block text-sm font-medium group-hover:underline">
-            {game.name}
+            {game.name} <span className="text-xs text-[var(--muted)]">↗</span>
           </span>
           <span className="block truncate text-xs text-[var(--muted)]">
             {statsLine(game, stats)}
           </span>
-        </button>
+        </a>
 
         <span className="shrink-0 text-right text-sm tabular-nums sm:w-24">
           {today !== null ? formatScore(game, today.score, today.solved) : ""}
         </span>
 
-        <div className="flex shrink-0 items-center gap-3 text-xs text-[var(--muted)]">
-          <a
-            href={game.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            aria-label={`Play ${game.name}`}
-            className="flex min-h-11 items-center hover:underline"
-          >
-            Play ↗
-          </a>
+        <div className="relative z-10 flex shrink-0 items-center gap-3 text-xs text-[var(--muted)]">
           {today !== null ? (
             <>
               <button

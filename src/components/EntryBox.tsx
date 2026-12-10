@@ -4,7 +4,8 @@ import { useActionState, type RefObject } from "react";
 import { saveEntry, type ActionResult } from "../app/actions";
 import { GAMES_BY_SLUG } from "../data/games";
 import { formatDay, playDayError } from "../lib/day";
-import { readEntry } from "../lib/entry";
+import { readEntry, typedGame } from "../lib/entry";
+import { detectGame } from "../lib/share";
 import { formatScore } from "../lib/format";
 
 /** What the box will save, in words, or why it can't — read as you type. */
@@ -62,7 +63,18 @@ export function EntryBox({
         rows={draft.includes("\n") ? 6 : 2}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        placeholder="Paste a share, or type a game and score: “Wordle 4/6”, “mini 0:24 yesterday”"
+        onPaste={(event) => {
+          // Opening a game from the list leaves just its name here. A share
+          // pasted after it replaces the name rather than trailing it, so the
+          // saved text is the share exactly as the game wrote it.
+          const pasted = event.clipboardData.getData("text");
+          const named = typedGame(draft.trim());
+          if (named && named.rest === "" && !draft.includes("\n") && detectGame(pasted)) {
+            event.preventDefault();
+            setDraft(pasted);
+          }
+        }}
+        placeholder="Paste a share, or type “Wordle 4/6 yesterday”"
         aria-label="Score entry"
         onKeyDown={(event) => {
           // Cmd/Ctrl+Enter saves; plain Enter is a newline, as pastes need.
