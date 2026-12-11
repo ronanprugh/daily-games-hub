@@ -284,24 +284,8 @@ export function readEntry(text: string, today: string): Reading | { error: strin
   if (!named) {
     return {
       error:
-        "Couldn't tell which game that is. Paste the game's own share, or start with its name — tap a game below.",
+        "Couldn't tell which game that is. Paste the game's own share, or start with its name, like “Wordle 4/6”.",
     };
   }
   return readTyped(named, today);
-}
-
-/**
- * The box's text after a game is tapped in the list: that game's name in
- * front of whatever typed score is there, replacing any name already there.
- * A pasted share names its own game, so tapping one starts afresh.
- */
-export function withGame(draft: string, game: Game): string {
-  const text = draft.trim();
-  if (text === "" || (text.includes("\n") && detectGame(text))) return `${game.name} `;
-  if (!text.includes("\n")) {
-    const named = typedGame(text);
-    if (named) return named.rest ? `${game.name} ${named.rest}` : `${game.name} `;
-    if (detectGame(text)) return `${game.name} `;
-  }
-  return `${game.name} ${text}`;
 }

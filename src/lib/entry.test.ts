@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAMES_BY_SLUG } from "../data/games";
-import { readEntry, shareDay, typedGame, withGame } from "./entry";
+import { readEntry, shareDay, typedGame } from "./entry";
 
 const today = "2026-12-10";
 
@@ -8,12 +7,6 @@ const read = (text: string) => {
   const r = readEntry(text, today);
   if ("error" in r) throw new Error(r.error);
   return r;
-};
-
-const game = (slug: string) => {
-  const g = GAMES_BY_SLUG.get(slug);
-  if (!g) throw new Error(`no game ${slug}`);
-  return g;
 };
 
 describe("the day a share carries", () => {
@@ -163,23 +156,5 @@ describe("typedGame", () => {
 
   it("needs a whole word, not a prefix of one", () => {
     expect(typedGame("Wordles 4/6")).toBeNull();
-  });
-});
-
-describe("withGame, for a tap in the list", () => {
-  it("puts the name in an empty box", () => {
-    expect(withGame("", game("wordle"))).toBe("Wordle ");
-  });
-
-  it("swaps the name on a typed score, keeping the score", () => {
-    expect(withGame("Worldle 4/6", game("wordle"))).toBe("Wordle 4/6");
-  });
-
-  it("puts the name in front of a bare score", () => {
-    expect(withGame("4/6", game("wordle"))).toBe("Wordle 4/6");
-  });
-
-  it("starts afresh over a pasted share", () => {
-    expect(withGame("Krillion #121 🦐\n360\n\n🐟", game("wordle"))).toBe("Wordle ");
   });
 });

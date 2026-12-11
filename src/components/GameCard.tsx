@@ -27,21 +27,17 @@ function statsLine(game: Game, stats: GameStats): string {
  * The whole row is a link to the game, opening in a new tab. A stretched
  * link (its ::after covers the row) rather than an <a> wrapping the row,
  * since Copy and Clear can't sit inside a link; they're raised above it.
- * Opening a game also puts its name in the entry box, ready for the score.
  */
 export function GameCard({
   game,
   day,
   today,
   stats,
-  onPick,
 }: {
   game: Game;
   day: string;
   today: TodayEntry | null;
   stats: GameStats;
-  /** Fills this game's name into the entry box. */
-  onPick: (game: Game) => void;
 }) {
   const [copied, setCopied] = useState(false);
   const [clearState, clear] = useActionState<ActionResult, FormData>(clearEntry, {});
@@ -71,7 +67,6 @@ export function GameCard({
           href={game.url}
           target="_blank"
           rel="noreferrer noopener"
-          onClick={() => onPick(game)}
           aria-label={`Play ${game.name}`}
           className="min-h-11 min-w-0 flex-1 py-1 after:absolute after:inset-0 after:content-['']"
         >

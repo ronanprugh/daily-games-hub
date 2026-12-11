@@ -1,11 +1,10 @@
 "use client";
 
-import { useActionState, type RefObject } from "react";
+import { useActionState } from "react";
 import { saveEntry, type ActionResult } from "../app/actions";
 import { GAMES_BY_SLUG } from "../data/games";
 import { formatDay, playDayError } from "../lib/day";
-import { readEntry, typedGame } from "../lib/entry";
-import { detectGame } from "../lib/share";
+import { readEntry } from "../lib/entry";
 import { formatScore } from "../lib/format";
 
 /** What the box will save, in words, or why it can't — read as you type. */
@@ -27,19 +26,16 @@ function preview(draft: string, today: string): { text: string; ok: boolean } | 
 
 /**
  * The only place a score goes in. The game, the day and the score are all
- * read from what is typed or pasted (see lib/entry.ts); the list below only
- * helps by filling in a game's name.
+ * read from what is typed or pasted (see lib/entry.ts).
  */
 export function EntryBox({
   today,
   draft,
   setDraft,
-  boxRef,
 }: {
   today: string;
   draft: string;
   setDraft: (value: string) => void;
-  boxRef: RefObject<HTMLTextAreaElement | null>;
 }) {
   // The draft is cleared only on a successful save: a paste that fails to
   // parse stays in the box so it can be fixed rather than re-copied.
@@ -58,22 +54,10 @@ export function EntryBox({
       {/* A textarea, not an input: shares are multi-line, and an input
           silently flattens the line breaks the parsers read. */}
       <textarea
-        ref={boxRef}
         name="entry"
         rows={draft.includes("\n") ? 6 : 2}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
-        onPaste={(event) => {
-          // Opening a game from the list leaves just its name here. A share
-          // pasted after it replaces the name rather than trailing it, so the
-          // saved text is the share exactly as the game wrote it.
-          const pasted = event.clipboardData.getData("text");
-          const named = typedGame(draft.trim());
-          if (named && named.rest === "" && !draft.includes("\n") && detectGame(pasted)) {
-            event.preventDefault();
-            setDraft(pasted);
-          }
-        }}
         placeholder="Paste a share, or type “Wordle 4/6 yesterday”"
         aria-label="Score entry"
         onKeyDown={(event) => {
