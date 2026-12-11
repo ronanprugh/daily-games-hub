@@ -75,24 +75,11 @@ describe("the single entry box", () => {
     expect(screen.getByLabelText("Score entry")).toBeTruthy();
   });
 
-  it("gets a game's name when its row is tapped, and swaps it on another tap", () => {
+  it("leaves the box alone when a game is opened", () => {
     render(<GameList sections={sections} day={day} />);
     const box = screen.getByLabelText("Score entry") as HTMLTextAreaElement;
     fireEvent.click(screen.getByRole("link", { name: "Play Wordle" }));
-    expect(box.value).toBe("Wordle ");
-
-    fireEvent.change(box, { target: { value: "Wordle 4/6" } });
-    fireEvent.click(screen.getByRole("link", { name: "Play Worldle" }));
-    expect(box.value).toBe("Worldle 4/6");
-  });
-
-  it("lets a pasted share replace a name left by opening a game", () => {
-    render(<GameList sections={sections} day={day} />);
-    const box = screen.getByLabelText("Score entry") as HTMLTextAreaElement;
-    fireEvent.click(screen.getByRole("link", { name: "Play Wordle" }));
-    const share = "Wordle 1,987 4/6\n\n🟩🟩🟩🟩🟩";
-    fireEvent.paste(box, { clipboardData: { getData: () => share } });
-    expect(box.value).toBe(share);
+    expect(box.value).toBe("");
   });
 
   it("says what it will save as you type", () => {

@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { Game } from "../data/games";
 import type { GameStats } from "../lib/stats";
 import { matchesSearch } from "../lib/format";
-import { withGame } from "../lib/entry";
 import { EntryBox } from "./EntryBox";
 import { GameCard, type TodayEntry } from "./GameCard";
 
@@ -42,7 +41,8 @@ function withFavorites(
 
 /**
  * The entry box, then the game rows, grouped by section and filtered as the
- * search box is typed in. Tapping a row puts that game's name in the box.
+ * search box is typed in. A row opens its game; the box reads the game from
+ * what is pasted, so nothing is filled in for it.
  */
 export function GameList({
   sections,
@@ -56,26 +56,12 @@ export function GameList({
 }) {
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
-  const boxRef = useRef<HTMLTextAreaElement>(null);
   const shown =
     query.trim() === "" ? withFavorites(sections, favorites) : searched(sections, query);
 
-  function pick(game: Game) {
-    const next = withGame(draft, game);
-    setDraft(next);
-    // Focus after the new text lands, with the caret at the end, ready for
-    // the score.
-    requestAnimationFrame(() => {
-      const box = boxRef.current;
-      if (!box) return;
-      box.focus();
-      box.setSelectionRange(next.length, next.length);
-    });
-  }
-
   return (
     <>
-      <EntryBox today={day} draft={draft} setDraft={setDraft} boxRef={boxRef} />
+      <EntryBox today={day} draft={draft} setDraft={setDraft} />
 
       <input
         type="search"
@@ -106,7 +92,6 @@ export function GameList({
                 day={day}
                 today={today}
                 stats={stats}
-                onPick={pick}
               />
             ))}
           </ul>
