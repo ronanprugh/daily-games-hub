@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { GAMES, GAMES_BY_SLUG, type Game } from "../data/games";
 import { formatDay } from "../lib/day";
-import { formatScore } from "../lib/format";
+import { formatAverage, formatScore } from "../lib/format";
 import {
   addMonths,
   dayCounts,
@@ -39,17 +39,6 @@ function monthTitle(ym: { year: number; month: number }): string {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(ym.year, ym.month - 1, 1)));
-}
-
-/** An average or median, rounded to suit the game, in the game's own terms. */
-function formatAverage(game: Game, value: number | null): string {
-  if (value === null) return "—";
-  const k = game.scoring.kind;
-  const rounded =
-    k === "guesses" || k === "mistakes" || k === "par"
-      ? Math.round(value * 10) / 10
-      : Math.round(value);
-  return formatScore(game, rounded, true);
 }
 
 export function HistoryView({ rows, today }: { rows: EntryRow[]; today: string }) {

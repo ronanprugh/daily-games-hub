@@ -4,6 +4,15 @@ Every daily puzzle in one place: click through to the game, record the day's
 score, keep streaks and stats. Multi-user — everyone signs in and keeps their
 own history against the same catalogue.
 
+- **History** — your calendar of plays, and each game's stats over time.
+- **Scoreboard** — everyone's ranks: for a day (overall and per game), for one
+  game over a period, and the leaders by average for the last week, month,
+  3 months, 6 months, year or all time. Games don't share a scale, so the
+  overall tables rank by a _rating_: where each result falls among everyone's
+  results for that game, 0 to 100.
+- **Copy today's summary** — every score from today, one line each, ready to
+  paste into the group chat.
+
 Lives at **ronanprugh.com/games**, served from its own Vercel project through a
 rewrite in `personal-site` (the pattern `02-spec-score-mate-integration`
 established for ScoreMate).
