@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GAMES_BY_SLUG } from "../data/games";
-import { buildGrid, copyText, formatScore, matchesSearch } from "./format";
+import { buildGrid, copyText, daySummary, formatScore, matchesSearch } from "./format";
 
 const game = (slug: string) => {
   const g = GAMES_BY_SLUG.get(slug);
@@ -92,5 +92,20 @@ describe("matchesSearch", () => {
 
   it("matches everything on an empty query", () => {
     expect(matchesSearch(game("wordle"), "  ")).toBe(true);
+  });
+});
+
+describe("daySummary", () => {
+  it("lists each game played, one line each, under a header", () => {
+    expect(
+      daySummary([
+        { game: game("wordle"), score: 4, solved: true },
+        { game: game("connections"), score: 1, solved: true },
+        { game: game("nyt-mini"), score: 84, solved: true },
+        { game: game("flagle"), score: null, solved: false },
+      ]),
+    ).toBe(
+      "DAILY GAME SUMMARY\nWordle: 4/6\nConnections: 1 mistake\nNYT Mini Crossword: 1:24\nFlagle: didn't get it",
+    );
   });
 });

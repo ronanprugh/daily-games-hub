@@ -8,6 +8,8 @@ import { signOut } from "./actions";
 import { GAMES } from "../data/games";
 import { favoriteSlugs, overallStats, statsForGame, type EntryRow } from "../lib/stats";
 import { GameList, type GameListSection } from "../components/GameList";
+import { CopySummary } from "../components/CopySummary";
+import { daySummary } from "../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +59,15 @@ export default async function Hub() {
       }),
   })).filter((section) => section.games.length > 0);
 
+  // Today's games in the order the list shows them, ready to paste.
+  const summary = daySummary(
+    sections.flatMap((section) =>
+      section.games.flatMap(({ game, today: entry }) =>
+        entry ? [{ game, score: entry.score, solved: entry.solved }] : [],
+      ),
+    ),
+  );
+
   return (
     <main>
       <header className="mb-2 flex items-baseline justify-between gap-3">
@@ -66,9 +77,12 @@ export default async function Hub() {
             {formatDay(today)} · {playedToday} of {GAMES.length} done today
           </p>
         </div>
-        <div className="flex items-baseline gap-4 text-sm text-[var(--muted)]">
+        <div className="flex flex-wrap items-baseline justify-end gap-x-4 text-sm text-[var(--muted)]">
           <Link href="/history" className="hover:underline">
             History
+          </Link>
+          <Link href="/scoreboard" className="hover:underline">
+            Scoreboard
           </Link>
           <form action={signOut}>
             <button className="hover:underline">Sign out, {user.username}</button>
@@ -76,10 +90,13 @@ export default async function Hub() {
         </div>
       </header>
 
-      <p className="mb-4 text-sm text-[var(--muted)]">
-        Streak {overall.currentStreak} · Longest {overall.longestStreak} · Days{" "}
-        {overall.daysActive} · Plays {overall.totalPlays}
-      </p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <p className="text-sm text-[var(--muted)]">
+          Streak {overall.currentStreak} · Longest {overall.longestStreak} · Days{" "}
+          {overall.daysActive} · Plays {overall.totalPlays}
+        </p>
+        {playedToday > 0 ? <CopySummary text={summary} /> : null}
+      </div>
 
       <GameList sections={sections} day={today} favorites={favoriteSlugs(rows, today)} />
     </main>

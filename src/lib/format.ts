@@ -123,6 +123,37 @@ export function copyText(
   return grid ? `${line}\n\n${grid}` : line;
 }
 
+/** An average or median, rounded to suit the game, in the game's own terms. */
+export function formatAverage(game: Game, value: number | null, decimals = 1): string {
+  if (value === null) return "—";
+  return formatScore(game, roundAverage(game, value, decimals), true);
+}
+
+/**
+ * An average rounded as it is shown: to `decimals` places for games scored
+ * in small whole numbers (guesses, mistakes, par), to a whole number else.
+ */
+export function roundAverage(game: Game, value: number, decimals = 1): number {
+  const k = game.scoring.kind;
+  const f = 10 ** decimals;
+  return k === "guesses" || k === "mistakes" || k === "par"
+    ? Math.round(value * f) / f
+    : Math.round(value);
+}
+
+/**
+ * Every game played today in one block, one line each, for pasting into the
+ * group chat: a header, then "Game: score" in the order given.
+ */
+export function daySummary(
+  entries: { game: Game; score: number | null; solved: boolean }[],
+): string {
+  return [
+    "DAILY GAME SUMMARY",
+    ...entries.map((e) => `${e.game.name}: ${formatScore(e.game, e.score, e.solved)}`),
+  ].join("\n");
+}
+
 /**
  * An example of the short typed form, for when there is no share to paste:
  * what goes after the game's name in the entry box.
