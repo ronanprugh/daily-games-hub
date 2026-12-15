@@ -94,6 +94,8 @@ describe("Scoreboard", () => {
     expect(within(games).getByText("Wordle")).toBeTruthy();
     expect(within(games).getByText("Krillion")).toBeTruthy();
     expect(within(games).getByText(/Nobody has 3 plays yet/)).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Accuracy" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Total games played" })).toBeTruthy();
     const week = screen.getByRole("link", { name: "Week" });
     expect(week.getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "All time" }).getAttribute("href")).toContain(
