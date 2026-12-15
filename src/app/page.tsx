@@ -1,14 +1,13 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dayIn, formatDay, TZ_COOKIE } from "../lib/day";
 import { currentUser } from "../lib/auth";
 import { sql } from "../lib/db";
-import { signOut } from "./actions";
 import { GAMES } from "../data/games";
 import { favoriteSlugs, overallStats, statsForGame, type EntryRow } from "../lib/stats";
 import { GameList, type GameListSection } from "../components/GameList";
 import { CopySummary } from "../components/CopySummary";
+import { SiteNav } from "../components/SiteNav";
 import { daySummary } from "../lib/format";
 
 export const dynamic = "force-dynamic";
@@ -70,23 +69,13 @@ export default async function Hub() {
 
   return (
     <main>
+      <SiteNav username={user.username} />
       <header className="mb-2 flex items-baseline justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Daily Games</h1>
           <p className="text-sm text-[var(--muted)]">
             {formatDay(today)} · {playedToday} of {GAMES.length} done today
           </p>
-        </div>
-        <div className="flex flex-wrap items-baseline justify-end gap-x-4 text-sm text-[var(--muted)]">
-          <Link href="/history" className="hover:underline">
-            History
-          </Link>
-          <Link href="/scoreboard" className="hover:underline">
-            Scoreboard
-          </Link>
-          <form action={signOut}>
-            <button className="hover:underline">Sign out, {user.username}</button>
-          </form>
         </div>
       </header>
 

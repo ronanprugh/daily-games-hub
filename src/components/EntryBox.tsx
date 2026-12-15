@@ -50,7 +50,13 @@ export function EntryBox({
   const live = preview(draft, today);
 
   return (
-    <form action={save} className="mb-4">
+    // Sticky, so the box stays in reach while the list scrolls under it. The
+    // page's own background and a rule underneath keep rows from showing
+    // through; the negative margin lets both run the full width of the gutter.
+    <form
+      action={save}
+      className="sticky top-0 z-10 -mx-4 mb-4 border-b border-[var(--line)] bg-[var(--bg)] px-4 pt-2"
+    >
       {/* A textarea, not an input: shares are multi-line, and an input
           silently flattens the line breaks the parsers read. */}
       <textarea

@@ -94,7 +94,7 @@ function StandingsTable({
         <tr className="border-b border-[var(--line)]">
           <th className={`${th} w-10`}>#</th>
           <th className={th}>Player</th>
-          <th className={`${th} text-right`}>Rating</th>
+          <th className={`${th} text-right`}>Accuracy</th>
           <th className={`${th} text-right`}>{countLabel}</th>
         </tr>
       </thead>
@@ -107,7 +107,7 @@ function StandingsTable({
             <td className={td}>
               <Who name={s.username} me={s.player_id === me} />
             </td>
-            <td className={`${td} text-right`}>{Math.round(s.rating)}</td>
+            <td className={`${td} text-right`}>{Math.round(s.rating)}%</td>
             <td className={`${td} pr-0 text-right text-[var(--muted)]`}>{s.count}</td>
           </tr>
         ))}
@@ -116,8 +116,8 @@ function StandingsTable({
   );
 }
 
-const RATING_NOTE =
-  "Rating: where a result falls among everyone's results for that game, 0 (worst) to 100 (best), averaged across the games played — so different games can share one table.";
+const ACCURACY_NOTE =
+  "Accuracy: where each result falls among everyone's results for that game — 100% is the best anyone here has posted, 0% the worst — averaged across the games played, so different games can share one table.";
 
 export function Scoreboard({
   rows,
@@ -235,7 +235,7 @@ function DayBoard({
             caption="Overall, this day"
             countLabel="Games"
           />
-          <p className="mt-2 mb-6 text-xs text-[var(--muted)]">{RATING_NOTE}</p>
+          <p className="mt-2 mb-6 text-xs text-[var(--muted)]">{ACCURACY_NOTE}</p>
 
           <h3 className="mb-2 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
             Each game
@@ -407,10 +407,10 @@ function LeadersBoard({
             rows={overall}
             me={me}
             caption="Overall standings for the period"
-            countLabel="Results"
+            countLabel="Total games played"
           />
           <p className="mt-2 mb-6 text-xs text-[var(--muted)]">
-            {RATING_NOTE} Placed from 3 results.
+            {ACCURACY_NOTE} Placed from 3 games played.
           </p>
 
           <h2 className="mb-1 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">

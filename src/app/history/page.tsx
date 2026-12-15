@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SiteNav } from "../../components/SiteNav";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dayIn, TZ_COOKIE } from "../../lib/day";
@@ -27,12 +27,8 @@ export default async function History() {
 
   return (
     <main>
-      <header className="mb-4 flex items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">History</h1>
-        <Link href="/" className="text-sm text-[var(--muted)] hover:underline">
-          ← Today
-        </Link>
-      </header>
+      <SiteNav username={user.username} />
+      <h1 className="mb-4 text-2xl font-semibold">My History</h1>
       <HistoryView rows={rows} today={today} />
     </main>
   );
