@@ -96,16 +96,25 @@ describe("matchesSearch", () => {
 });
 
 describe("daySummary", () => {
-  it("lists each game played, one line each, under a header", () => {
+  it("lists each game played, one line each, then the day's accuracy", () => {
     expect(
-      daySummary([
-        { game: game("wordle"), score: 4, solved: true },
-        { game: game("connections"), score: 1, solved: true },
-        { game: game("nyt-mini"), score: 84, solved: true },
-        { game: game("flagle"), score: null, solved: false },
-      ]),
+      daySummary(
+        [
+          { game: game("wordle"), score: 4, solved: true },
+          { game: game("connections"), score: 1, solved: true },
+          { game: game("nyt-mini"), score: 84, solved: true },
+          { game: game("flagle"), score: null, solved: false },
+        ],
+        71.6,
+      ),
     ).toBe(
-      "DAILY GAME SUMMARY\nWordle: 4/6\nConnections: 1 mistake\nNYT Mini Crossword: 1:24\nFlagle: didn't get it",
+      "DAILY GAME SUMMARY\nWordle: 4/6\nConnections: 1 mistake\nNYT Mini Crossword: 1:24\nFlagle: didn't get it\nOverall accuracy: 72%",
     );
+  });
+
+  it("shows 0%, but leaves the line out when nothing could rank", () => {
+    const entries = [{ game: game("wordle"), score: 4, solved: true }];
+    expect(daySummary(entries, 0)).toContain("\nOverall accuracy: 0%");
+    expect(daySummary(entries, null)).toBe("DAILY GAME SUMMARY\nWordle: 4/6");
   });
 });
