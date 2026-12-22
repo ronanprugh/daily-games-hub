@@ -179,6 +179,14 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
       : null;
   },
 
+  "trackle-chicago": (t) => {
+    // From trackle-game.org's share code: "Trackle 058 · Chicago 'L' 🌭", then
+    // "387/500" or "🏆 500/500 · Perfect". Every city shares in this shape, so
+    // the city has to match: New York's score is not Chicago's.
+    const m = /\bTrackle\s+\d+\s*·\s*Chicago\b\D*(\d+)\s*\/\s*500\b/iu.exec(t);
+    return m?.[1] ? { score: Number(m[1]), solved: true } : null;
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;

@@ -158,3 +158,17 @@ describe("typedGame", () => {
     expect(typedGame("Wordles 4/6")).toBeNull();
   });
 });
+
+describe("Trackle", () => {
+  it("takes a typed Chicago score", () => {
+    expect(read("Trackle Chicago 387")).toMatchObject({
+      slug: "trackle-chicago",
+      result: { score: 387, solved: true },
+    });
+  });
+
+  it("refuses another city's share rather than saving its puzzle number", () => {
+    const text = "Trackle 058 · NYC Subway 🗽\n387/500\n🟩🟨🟩🟧🟩";
+    expect(readEntry(text, today)).toHaveProperty("error");
+  });
+});
