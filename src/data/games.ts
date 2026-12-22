@@ -259,6 +259,18 @@ export const GAMES: Game[] = [
     note: "Point a compass at ten countries in turn, each scored 0-100 for aim (5 points lost per degree). Shares '🧭 #WhichWay Dec 05 : 850', a circle per country, then a link, in the player's own language. The shared score leaves out the streak bonus the site shows beside it. Its date runs one or two days behind in American time zones, so it is not read. Format read from the game's own share code, 2026-12-22.",
   },
   {
+    slug: "dailygeo-countries",
+    name: "DailyGeo — Countries",
+    url: "https://dailygeo.live/en/mode/countries",
+    category: "geo",
+    scoring: { kind: "guesses", max: 999 },
+    bestPoints: 1,
+    verified: true,
+    seenInChat: true,
+    threadPosts: 0,
+    note: "Guess the mystery country from clues on each guess. Guesses are unlimited, by the game's own rules. Shares 'DailyGeo Countries - 𝟓 tries ⭐ - Top 74% 📊' in bold Unicode digits, a row per guess, and a link carrying the puzzle's date and the tries, or 'r' in their place once the answer was revealed, which is a miss. Finishing Capitals too swaps this for one combined share, whose 🗺️ row is Countries. Capitals is a separate puzzle and is not read. Confirmed from a real share and the game's own code, 2026-12-22.",
+  },
+  {
     slug: "plain",
     name: "Plain",
     url: "https://playplain.app",

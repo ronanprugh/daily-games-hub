@@ -43,6 +43,11 @@ describe("the day a share carries", () => {
       "FactMap · Dec 3, 2026 🌍\n🟡 712\n3,975 / 5,000 · Navigator",
       "2026-12-03",
     ],
+    [
+      "dailygeo-countries",
+      "DailyGeo Countries - 𝟓 tries ⭐ - Top 74% 📊\n🟩🟩🟩\nhttps://dailygeo.live/en/mode/countries?s=countries-20261208-5",
+      "2026-12-08",
+    ],
     ["maptap", "www.maptap.gg October 7\n100🎯\nFinal score: 940", "2026-10-07"],
   ];
 

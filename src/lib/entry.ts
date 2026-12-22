@@ -82,6 +82,12 @@ export function shareDay(slug: string, text: string, today: string): string | nu
     return n ? addDays(WORDLE_EPOCH, Number(n.replace(/,/g, ""))) : null;
   }
 
+  // "?s=countries-20261222-5", or "?s=day-20261222" (DailyGeo).
+  if (slug === "dailygeo-countries") {
+    const d = /[?&]s=(?:countries|day)-(\d{4})(\d\d)(\d\d)\b/.exec(text);
+    return d ? ymd(Number(d[1]), Number(d[2]), Number(d[3])) : null;
+  }
+
   // 2026-12-01, alone (Planetle) or in a link (?d=2026-12-01).
   let m = /\b(20\d\d)-(\d\d)-(\d\d)\b/.exec(text);
   if (m) return ymd(Number(m[1]), Number(m[2]), Number(m[3]));

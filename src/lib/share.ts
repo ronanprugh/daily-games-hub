@@ -199,6 +199,27 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
     return m?.[1] ? { score: Number(m[1].replace(/\D/g, "")), solved: true } : null;
   },
 
+  "dailygeo-countries": (t) => {
+    // NFKC turns the header's bold "𝟓" into a plain 5.
+    const text = t.normalize("NFKC");
+    // "DailyGeo Countries - 5 tries ⭐", named in the player's language.
+    const own = /\bDailyGeo (?:Countries|Pays|Países|Länder) - (\d+)\s/iu.exec(text);
+    if (own?.[1]) {
+      return /[?&]s=countries-\d{8}-r\b/.test(text)
+        ? { score: null, solved: false }
+        : { score: Number(own[1]), solved: true };
+    }
+    // Both puzzles done: "DailyGeo #210 · Day complete", then a row each,
+    // "🗺️ … 🟧🟥🟩 5 tries". "5 tries, answer seen" is a reveal; every
+    // language puts a comma there and nowhere else in the row.
+    const day =
+      /\bDailyGeo (?:#|n|Nr)[\s\S]*?🗺\uFE0F?[^\p{L}\p{N}\n]*(\d+)([^\n]*)/iu.exec(text);
+    if (!day?.[1]) return null;
+    return day[2]?.includes(",")
+      ? { score: null, solved: false }
+      : { score: Number(day[1]), solved: true };
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;
