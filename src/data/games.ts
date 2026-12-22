@@ -53,6 +53,12 @@ export interface Game {
   seenInChat: boolean;
   /** Posts seen in the thread 2026-11-12 → 2026-11-27, for ordering. */
   threadPosts: number;
+  /**
+   * True when the game has an iPhone app that opens this exact `url`, per the
+   * site's apple-app-site-association file. Read from Apple's copy, 2026-12-22:
+   * https://app-site-association.cdn-apple.com/a/v1/<host>
+   */
+  opensApp?: true;
   note?: string;
 }
 
@@ -68,6 +74,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: false,
     threadPosts: 46,
+    opensApp: true,
   },
   {
     slug: "word500",
@@ -126,6 +133,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 0,
+    opensApp: true,
     note: "Shares 'I played contexto.me 11/28/2026 and got it in 78 guesses.' — a date, not a puzzle number. The board buckets guesses by closeness (🟩/🟨/🟥 with counts) and sums to the total. Give-up format unknown.",
   },
 
@@ -186,6 +194,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 14,
+    opensApp: true,
   },
   {
     slug: "timeguessr",
@@ -197,6 +206,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 5,
+    opensApp: true,
   },
   {
     slug: "farflung",
@@ -220,6 +230,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: false,
     threadPosts: 0,
+    opensApp: true,
     note: "Five taps on a map, each scored 0-100 for closeness. Later rounds count double and triple (weights 1, 1, 2, 3, 3), so the final score is out of 1000. Shares 'www.maptap.gg October 7' (or '<https://maptap.gg>', or a bare 'MapTap' with the link hidden), the five round scores, then 'Final score: 940'. Weights confirmed in the game's own code, 2026-12-03.",
   },
   {
@@ -328,6 +339,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: false,
     threadPosts: 15,
+    opensApp: true,
   },
   {
     slug: "nyt-mini",
@@ -339,6 +351,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 5,
+    opensApp: true,
   },
   {
     slug: "nyt-midi",
@@ -350,6 +363,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 5,
+    opensApp: true,
   },
   {
     slug: "spelling-bee",
@@ -361,6 +375,7 @@ export const GAMES: Game[] = [
     verified: true,
     seenInChat: true,
     threadPosts: 2,
+    opensApp: true,
     note: "Shared as rank badges (Genius) rather than grids.",
   },
 
