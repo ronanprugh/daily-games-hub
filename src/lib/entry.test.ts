@@ -172,3 +172,22 @@ describe("Trackle", () => {
     expect(readEntry(text, today)).toHaveProperty("error");
   });
 });
+
+describe("WhichWay", () => {
+  it("takes a typed score, with the name as one word or two", () => {
+    for (const text of ["WhichWay 850", "which way 850"]) {
+      expect(read(text)).toMatchObject({ slug: "which-way", result: { score: 850 } });
+    }
+  });
+
+  it("logs a share as today, because its date runs behind in the Americas", () => {
+    const text =
+      "🧭 #WhichWay Dec 08 : 850\n🟢🟢🟢🟢🟢🟡🟡🟡🟡🟡\nPlay at https://whichway.is";
+    expect(read(text)).toMatchObject({
+      slug: "which-way",
+      day: today,
+      dayFrom: "today",
+      result: { score: 850 },
+    });
+  });
+});

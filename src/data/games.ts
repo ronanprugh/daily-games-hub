@@ -247,6 +247,18 @@ export const GAMES: Game[] = [
     note: "Find five stations on an unlabelled 'L' map, one timed tap each, scored 0-100 for closeness (100 only for the exact station, 0 if the clock runs out). Shares 'Trackle 058 · Chicago 'L' 🌭', then '387/500' (or '🏆 500/500 · Perfect'), then a square per station. Other cities are separate daily puzzles with the same share shape, so only Chicago's is read. Format read from the game's own share code, 2026-12-22.",
   },
   {
+    slug: "which-way",
+    name: "WhichWay",
+    url: "https://whichway.is",
+    category: "geo",
+    scoring: { kind: "points", max: 1000 },
+    bestPoints: 1000,
+    verified: true,
+    seenInChat: false,
+    threadPosts: 0,
+    note: "Point a compass at ten countries in turn, each scored 0-100 for aim (5 points lost per degree). Shares '🧭 #WhichWay Dec 05 : 850', a circle per country, then a link, in the player's own language. The shared score leaves out the streak bonus the site shows beside it. Its date runs one or two days behind in American time zones, so it is not read. Format read from the game's own share code, 2026-12-22.",
+  },
+  {
     slug: "plain",
     name: "Plain",
     url: "https://playplain.app",
