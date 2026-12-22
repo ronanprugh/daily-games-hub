@@ -13,7 +13,6 @@ export interface TodayEntry {
 }
 
 function statsLine(game: Game, stats: GameStats): string {
-  if (stats.plays === 0) return "";
   const parts: string[] = [];
   if (stats.currentStreak > 0) parts.push(`🔥${stats.currentStreak}`);
   if (stats.best !== null) parts.push(`best ${formatScore(game, stats.best, true)}`);
@@ -26,7 +25,9 @@ function statsLine(game: Game, stats: GameStats): string {
  *
  * The whole row is a link to the game, opening in a new tab. A stretched
  * link (its ::after covers the row) rather than an <a> wrapping the row,
- * since Copy and Clear can't sit inside a link; they're raised above it.
+ * since Copy and Clear can't sit inside a link; they're raised above it. The
+ * row is `isolate`d so that raise stays inside it, and can't lift the buttons
+ * over the sticky entry box.
  */
 export function GameCard({
   game,
@@ -54,8 +55,8 @@ export function GameCard({
   }
 
   return (
-    <li className="group relative border-b border-[var(--line)] hover:bg-gray-50">
-      <div className="flex items-center gap-x-3">
+    <li className="group relative isolate border-b border-[var(--line)] px-3 first:rounded-t-2xl last:rounded-b-2xl last:border-b-0 hover:bg-[#f3f9fd]">
+      <div className="flex items-center gap-x-2">
         <span
           aria-label={today === null ? "not played" : today.solved ? "solved" : "missed"}
           className="w-4 shrink-0 text-center text-sm"
@@ -68,40 +69,46 @@ export function GameCard({
           target="_blank"
           rel="noreferrer noopener"
           aria-label={`Play ${game.name}`}
-          className="min-h-11 min-w-0 flex-1 py-1 after:absolute after:inset-0 after:content-['']"
+          className="flex min-h-11 min-w-0 flex-1 flex-col justify-center py-1 after:absolute after:inset-0 after:content-['']"
         >
           <span className="block text-sm font-medium group-hover:underline">
             {game.name} <span className="text-xs text-[var(--muted)]">↗</span>
           </span>
-          <span className="block truncate text-xs text-[var(--muted)]">
-            {statsLine(game, stats)}
-          </span>
+          {stats.plays > 0 ? (
+            <span className="block truncate text-xs text-[var(--muted)]">
+              {statsLine(game, stats)}
+            </span>
+          ) : null}
         </a>
 
-        <span className="shrink-0 text-right text-sm tabular-nums sm:w-24">
+        <span className="shrink-0 text-right text-sm tabular-nums sm:min-w-24">
           {today !== null ? formatScore(game, today.score, today.solved) : ""}
         </span>
 
-        <div className="relative z-10 flex shrink-0 items-center gap-3 text-xs text-[var(--muted)]">
+        <div className="relative z-10 -mr-1 flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--accent)]">
           {today !== null ? (
             <>
               <button
                 type="button"
                 onClick={copy}
-                className="min-h-11 hover:underline"
+                className="group/btn min-h-11 min-w-11"
                 aria-label={`Copy ${game.name} result`}
               >
-                {copied ? "Copied" : "Copy"}
+                <span className="rounded-full bg-[var(--bg)] px-2 py-1.5 group-hover/btn:underline">
+                  {copied ? "Copied" : "Copy"}
+                </span>
               </button>
               <form action={clear}>
                 <input type="hidden" name="slug" value={game.slug} />
                 <input type="hidden" name="day" value={day} />
                 <button
                   type="submit"
-                  className="min-h-11 hover:underline"
+                  className="group/btn min-h-11 min-w-11"
                   aria-label={`Clear ${game.name} result`}
                 >
-                  Clear
+                  <span className="rounded-full bg-[var(--bg)] px-2 py-1.5 group-hover/btn:underline">
+                    Clear
+                  </span>
                 </button>
               </form>
             </>
@@ -110,7 +117,7 @@ export function GameCard({
       </div>
 
       {clearState.error ? (
-        <p className="pb-1 pl-7 text-xs text-red-600">{clearState.error}</p>
+        <p className="pb-1 pl-7 text-xs text-[var(--error)]">{clearState.error}</p>
       ) : null}
     </li>
   );

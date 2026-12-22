@@ -50,12 +50,13 @@ export function EntryBox({
   const live = preview(draft, today);
 
   return (
-    // Sticky, so the box stays in reach while the list scrolls under it. The
-    // page's own background and a rule underneath keep rows from showing
-    // through; the negative margin lets both run the full width of the gutter.
+    // Sticky, so the box stays in reach while the list scrolls under it: the
+    // bottom of the page header's yellow card, which stays when the rest
+    // scrolls away. It must sit above anything raised inside a row (see
+    // GameCard) or that would paint over it, and below the phone tab bar.
     <form
       action={save}
-      className="sticky top-0 z-10 -mx-4 mb-4 border-b border-[var(--line)] bg-[var(--bg)] px-4 pt-2"
+      className="sticky top-0 z-20 -mx-4 mb-4 rounded-b-3xl bg-[var(--sun)] px-4 pt-3 pb-3 shadow-[0_10px_16px_-10px_rgb(16_35_58/0.35)] sm:px-6"
     >
       {/* A textarea, not an input: shares are multi-line, and an input
           silently flattens the line breaks the parsers read. */}
@@ -73,13 +74,13 @@ export function EntryBox({
             event.currentTarget.form?.requestSubmit();
           }
         }}
-        className="block w-full resize-y rounded border border-[var(--line)] bg-white px-3 py-2 font-mono text-sm leading-5"
+        className="block w-full resize-y rounded-xl border border-[var(--sun-line)] bg-[var(--card)] px-3 py-2 font-mono text-sm leading-5"
       />
-      <div className="mt-1 flex items-start justify-between gap-3">
+      <div className="mt-2 flex items-center justify-between gap-3">
         <p
           aria-live="polite"
-          className={`min-h-11 flex-1 pt-1 text-xs ${
-            state.error && !live?.ok ? "text-red-600" : "text-[var(--muted)]"
+          className={`flex-1 text-xs ${
+            state.error && !live?.ok ? "text-[var(--error)]" : "text-[var(--muted)]"
           }`}
         >
           {live
@@ -91,7 +92,7 @@ export function EntryBox({
         <button
           type="submit"
           disabled={saving || draft.trim() === ""}
-          className="min-h-11 rounded border border-[var(--line)] px-4 text-sm disabled:opacity-50"
+          className="min-h-11 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-white disabled:bg-[var(--card)] disabled:text-[var(--muted)]"
         >
           {saving ? "Saving…" : "Save"}
         </button>

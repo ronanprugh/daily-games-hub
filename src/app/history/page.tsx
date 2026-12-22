@@ -1,4 +1,4 @@
-import { SiteNav } from "../../components/SiteNav";
+import { PageHeader } from "../../components/PageHeader";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dayIn, TZ_COOKIE } from "../../lib/day";
@@ -27,8 +27,7 @@ export default async function History() {
 
   return (
     <main>
-      <SiteNav username={user.username} />
-      <h1 className="mb-4 text-2xl font-semibold">My History</h1>
+      <PageHeader username={user.username} title="My History" />
       <HistoryView rows={rows} today={today} />
     </main>
   );

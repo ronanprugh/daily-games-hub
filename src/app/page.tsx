@@ -7,7 +7,7 @@ import { GAMES } from "../data/games";
 import { favoriteSlugs, overallStats, statsForGame, type EntryRow } from "../lib/stats";
 import { GameList, type GameListSection } from "../components/GameList";
 import { CopySummary } from "../components/CopySummary";
-import { SiteNav } from "../components/SiteNav";
+import { PageHeader } from "../components/PageHeader";
 import { daySummary } from "../lib/format";
 
 export const dynamic = "force-dynamic";
@@ -69,23 +69,18 @@ export default async function Hub() {
 
   return (
     <main>
-      <SiteNav username={user.username} />
-      <header className="mb-2 flex items-baseline justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Daily Games</h1>
-          <p className="text-sm text-[var(--muted)]">
-            {formatDay(today)} · {playedToday} of {GAMES.length} done today
-          </p>
-        </div>
-      </header>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <PageHeader username={user.username} title="Daily Games" open>
         <p className="text-sm text-[var(--muted)]">
-          Streak {overall.currentStreak} · Longest {overall.longestStreak} · Days{" "}
-          {overall.daysActive} · Plays {overall.totalPlays}
+          {formatDay(today)} · {playedToday} of {GAMES.length} done today
         </p>
-        {playedToday > 0 ? <CopySummary text={summary} /> : null}
-      </div>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-1">
+          <p className="text-sm text-[var(--muted)]">
+            Streak {overall.currentStreak} · Longest {overall.longestStreak} · Days{" "}
+            {overall.daysActive} · Plays {overall.totalPlays}
+          </p>
+          {playedToday > 0 ? <CopySummary text={summary} /> : null}
+        </div>
+      </PageHeader>
 
       <GameList sections={sections} day={today} favorites={favoriteSlugs(rows, today)} />
     </main>
