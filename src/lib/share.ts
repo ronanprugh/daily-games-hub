@@ -187,6 +187,18 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
     return m?.[1] ? { score: Number(m[1]), solved: true } : null;
   },
 
+  "which-way": (t) => {
+    // From whichway.is's generateShareText(): "🧭 #WhichWay Dec 05 : 850", then
+    // a row of circles, one per country. The row is what marks the daily:
+    // endless mode shares "#WhichWay level 3 : 850" with none. Date, wording
+    // and thousands separator follow the player's language.
+    const m =
+      /#WhichWay\b[^\n:]*:\s*(\d{1,3}(?:[.,’ \u00A0\u202F]?\d{3})?)\s*[🔴🟠🟡🟢]/iu.exec(
+        t,
+      );
+    return m?.[1] ? { score: Number(m[1].replace(/\D/g, "")), solved: true } : null;
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;

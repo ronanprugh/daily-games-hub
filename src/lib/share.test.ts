@@ -100,6 +100,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 387,
     solved: true,
   },
+  "which-way": {
+    text: "🧭 #WhichWay Dec 05 : 735\n🟢🟡🟡🟢🟠🟡🟢🔴🟡🟢\nPlay at https://whichway.is",
+    score: 735,
+    solved: true,
+  },
   "planetle-geogrid": {
     text: "Planetle · GeoGrid · 2026-11-26\n⏱️ 6:41 · ✨ 25% · 🏆 #216/232\n🟪🟩🟪",
     score: 401,
@@ -554,6 +559,28 @@ describe("Trackle — Chicago", () => {
   it("does not claim another city's share", () => {
     const text =
       "Trackle 058 · NYC Subway 🗽\n387/500\n🟩🟨🟩🟧🟩\nhttps://www.trackle-game.org/nyc";
+    expect(detectGame(text)).toBeNull();
+  });
+});
+
+describe("WhichWay", () => {
+  const row = "🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢";
+
+  it("reads a perfect 1,000 however the player's language groups it", () => {
+    for (const score of ["1,000", "1.000", "1000", "1\u202F000", "1\u00A0000"]) {
+      const text = `🧭 #WhichWay 05 déc. : ${score}\n${row}\nJouez sur https://whichway.is`;
+      expect(parseEntry("which-way", text)).toEqual({
+        result: { score: 1000, solved: true },
+      });
+    }
+  });
+
+  it("keeps the circles as board", () => {
+    expect(extractBoard(SAMPLES["which-way"]!.text)).toBe("🟢🟡🟡🟢🟠🟡🟢🔴🟡🟢");
+  });
+
+  it("does not read an endless-mode share as the daily", () => {
+    const text = "🧭 #WhichWay level 3 : 1,240\nPlay at https://whichway.is";
     expect(detectGame(text)).toBeNull();
   });
 });
