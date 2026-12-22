@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { clearEntry, type ActionResult } from "../app/actions";
 import type { Game } from "../data/games";
 import type { GameStats } from "../lib/stats";
+import { safariUrl } from "../lib/external";
 import { copyText, formatScore } from "../lib/format";
 
 export interface TodayEntry {
@@ -68,6 +69,12 @@ export function GameCard({
           href={game.url}
           target="_blank"
           rel="noreferrer noopener"
+          onClick={(event) => {
+            const safari = safariUrl(game.url, navigator);
+            if (!safari) return;
+            event.preventDefault();
+            window.location.href = safari;
+          }}
           aria-label={`Play ${game.name}`}
           className="flex min-h-11 min-w-0 flex-1 flex-col justify-center py-1 after:absolute after:inset-0 after:content-['']"
         >
