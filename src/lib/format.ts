@@ -143,14 +143,18 @@ export function roundAverage(game: Game, value: number, decimals = 1): number {
 
 /**
  * Every game played today in one block, one line each, for pasting into the
- * group chat: a header, then "Game: score" in the order given.
+ * group chat: a header, then "Game: score" in the order given, then the day's
+ * overall accuracy (0-100, as the scoreboard's By day table has it). Null when
+ * nothing played can rank, and the line is left out.
  */
 export function daySummary(
   entries: { game: Game; score: number | null; solved: boolean }[],
+  accuracy: number | null,
 ): string {
   return [
     "DAILY GAME SUMMARY",
     ...entries.map((e) => `${e.game.name}: ${formatScore(e.game, e.score, e.solved)}`),
+    ...(accuracy === null ? [] : [`Overall accuracy: ${Math.round(accuracy)}%`]),
   ].join("\n");
 }
 

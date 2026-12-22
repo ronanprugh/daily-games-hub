@@ -9,6 +9,7 @@ import { GameList, type GameListSection } from "../components/GameList";
 import { CopySummary } from "../components/CopySummary";
 import { PageHeader } from "../components/PageHeader";
 import { daySummary } from "../lib/format";
+import { dayStandings, rate, type BoardRow } from "../lib/scoreboard";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function Hub() {
   const user = await currentUser();
   if (!user) redirect("/login");
 
+  const today = dayIn((await cookies()).get(TZ_COOKIE)?.value);
   const rows = (await sql()`
     SELECT game_id AS game_slug,
            to_char(date_played, 'YYYY-MM-DD') AS played_on,
@@ -35,7 +37,6 @@ export default async function Hub() {
      ORDER BY date_played DESC
   `) as (EntryRow & { raw: string | null })[];
 
-  const today = dayIn((await cookies()).get(TZ_COOKIE)?.value);
   const todayByGame = new Map(
     rows.filter((r) => r.played_on === today).map((r) => [r.game_slug, r]),
   );
@@ -58,6 +59,26 @@ export default async function Hub() {
       }),
   })).filter((section) => section.games.length > 0);
 
+  // Accuracy ranks a result among everyone's for that game, every day's, so it
+  // needs the group's rows, but only for the games played today.
+  const group =
+    playedToday === 0
+      ? []
+      : ((await sql()`
+          SELECT s.player_id::int AS player_id,
+                 u.username,
+                 s.game_id AS game_slug,
+                 to_char(s.date_played, 'YYYY-MM-DD') AS played_on,
+                 s.solved,
+                 s.points::float8 AS score
+            FROM scores s
+            JOIN users u ON u.id = s.player_id
+           WHERE s.game_id = ANY(${[...todayByGame.keys()]})
+        `) as BoardRow[]);
+  const accuracy =
+    dayStandings(rate(group), today).find((s) => s.player_id === Number(user.id))
+      ?.rating ?? null;
+
   // Today's games in the order the list shows them, ready to paste.
   const summary = daySummary(
     sections.flatMap((section) =>
@@ -65,6 +86,7 @@ export default async function Hub() {
         entry ? [{ game, score: entry.score, solved: entry.solved }] : [],
       ),
     ),
+    accuracy,
   );
 
   return (
