@@ -105,6 +105,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 735,
     solved: true,
   },
+  "dailygeo-countries": {
+    text: "DailyGeo Countries - 𝟓 tries ⭐ - Top 74% 📊\n🟥🟥🟥🟥🟧🟥🟥\n🟥🟥🟧🟥🟧🟥🟧\n🟧🟥🟧🟥🟧🟥🟧\n🟥🟥🟩🟥🟧🟥🟧\n🟩🟩🟩🟩🟩🟩🟩\nhttps://dailygeo.live/en/mode/countries?s=countries-20261222-5",
+    score: 5,
+    solved: true,
+  },
   "planetle-geogrid": {
     text: "Planetle · GeoGrid · 2026-11-26\n⏱️ 6:41 · ✨ 25% · 🏆 #216/232\n🟪🟩🟪",
     score: 401,
@@ -581,6 +586,43 @@ describe("WhichWay", () => {
 
   it("does not read an endless-mode share as the daily", () => {
     const text = "🧭 #WhichWay level 3 : 1,240\nPlay at https://whichway.is";
+    expect(detectGame(text)).toBeNull();
+  });
+});
+
+describe("DailyGeo — Countries", () => {
+  const parse = SHARE_PARSERS["dailygeo-countries"]!;
+
+  it("reads two bold digits, and one try", () => {
+    expect(parse("DailyGeo Countries - 𝟏𝟐 tries ⭐")).toEqual({
+      score: 12,
+      solved: true,
+    });
+    expect(parse("DailyGeo Countries - 𝟏 try ⭐ - Top 1% 📊")).toEqual({
+      score: 1,
+      solved: true,
+    });
+  });
+
+  it("counts a revealed answer as a miss", () => {
+    const text =
+      "DailyGeo Countries - 𝟗 tries ⭐\n🟥🟥🟥🟥🟧🟥🟥\nhttps://dailygeo.live/en/mode/countries?s=countries-20261222-r";
+    expect(parse(text)).toEqual({ score: null, solved: false });
+  });
+
+  it("takes the Countries row from the combined day share", () => {
+    const share = (countries: string) =>
+      `DailyGeo #210 · Day complete\n🏙️ Capitals + 🗺️ Countries\n🏙️ 🟧🟥🟩 3\u00A0tries\n🗺️ … 🟥🟧🟧🟩 ${countries}\n9 tries in total\nhttps://dailygeo.live/en/?s=day-20261222`;
+    expect(parse(share("6\u00A0tries"))).toEqual({ score: 6, solved: true });
+    expect(parse(share("6\u00A0tries,\u00A0answer\u00A0seen"))).toEqual({
+      score: null,
+      solved: false,
+    });
+  });
+
+  it("does not claim Capitals, a separate puzzle", () => {
+    const text =
+      "DailyGeo Capitals - 𝟑 tries ⭐\n🟩🟩🟩\nhttps://dailygeo.live/en/mode/capitals?s=capitals-20261222-3";
     expect(detectGame(text)).toBeNull();
   });
 });
