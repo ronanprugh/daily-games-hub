@@ -95,6 +95,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 6112,
     solved: true,
   },
+  "trackle-chicago": {
+    text: "Trackle 058 · Chicago 'L' 🌭\n387/500\n🟩🟨🟩🟧🟩\nhttps://www.trackle-game.org/chicago",
+    score: 387,
+    solved: true,
+  },
   "planetle-geogrid": {
     text: "Planetle · GeoGrid · 2026-11-26\n⏱️ 6:41 · ✨ 25% · 🏆 #216/232\n🟪🟩🟪",
     score: 401,
@@ -533,5 +538,22 @@ describe("FactMap", () => {
   it("reads a total grouped by spaces, as the site prints it", () => {
     const text = "FactMap · Dec 3, 2026 🌍\n🟡 712\n3 975 / 5 000 · Navigator";
     expect(SHARE_PARSERS["factmap"]!(text)).toEqual({ score: 3975, solved: true });
+  });
+});
+
+describe("Trackle — Chicago", () => {
+  it("reads a perfect day, which adds a trophy and a caption", () => {
+    const text =
+      "Trackle 058 · Chicago 'L' 🌭\n🏆 500/500 · Perfect\n🟩🟩🟩🟩🟩\nhttps://www.trackle-game.org/chicago";
+    expect(parseEntry("trackle-chicago", text)).toEqual({
+      result: { score: 500, solved: true },
+    });
+    expect(extractBoard(text)).toBe("🟩🟩🟩🟩🟩");
+  });
+
+  it("does not claim another city's share", () => {
+    const text =
+      "Trackle 058 · NYC Subway 🗽\n387/500\n🟩🟨🟩🟧🟩\nhttps://www.trackle-game.org/nyc";
+    expect(detectGame(text)).toBeNull();
   });
 });

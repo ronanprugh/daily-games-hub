@@ -235,6 +235,18 @@ export const GAMES: Game[] = [
     note: "Five facts a day, each a pin on the map scored up to 1,000 for closeness; a hint caps that round at 750. Shares 'FactMap · Dec 3, 2026 🌍', one '🟡 712' row per fact (unweighted: the rows sum to the total), then '3,975 / 5,000 · Navigator' (the rank title). The site itself prints '3 450 / 5 000'.",
   },
   {
+    slug: "trackle-chicago",
+    name: "Trackle — Chicago",
+    url: "https://www.trackle-game.org/chicago",
+    category: "geo",
+    scoring: { kind: "points", max: 500 },
+    bestPoints: 500,
+    verified: true,
+    seenInChat: false,
+    threadPosts: 0,
+    note: "Find five stations on an unlabelled 'L' map, one timed tap each, scored 0-100 for closeness (100 only for the exact station, 0 if the clock runs out). Shares 'Trackle 058 · Chicago 'L' 🌭', then '387/500' (or '🏆 500/500 · Perfect'), then a square per station. Other cities are separate daily puzzles with the same share shape, so only Chicago's is read. Format read from the game's own share code, 2026-12-22.",
+  },
+  {
     slug: "plain",
     name: "Plain",
     url: "https://playplain.app",
