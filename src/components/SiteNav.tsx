@@ -34,10 +34,10 @@ const TABS = [
 export function SiteNav({ username }: { username: string }) {
   const path = usePathname();
   return (
-    <div className="mb-5 flex items-end justify-end gap-3 sm:justify-between sm:border-b sm:border-[var(--line)]">
+    <div className="flex items-end justify-end gap-3 sm:mb-4 sm:justify-between sm:border-b sm:border-[var(--sun-line)]">
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--line)] bg-[var(--bg)] pb-[env(safe-area-inset-bottom)] sm:static sm:z-auto sm:gap-1 sm:border-0 sm:bg-transparent sm:pb-0"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[var(--line)] bg-[var(--card)] pb-[env(safe-area-inset-bottom)] sm:static sm:z-auto sm:gap-1 sm:border-0 sm:bg-transparent sm:pb-0"
       >
         {TABS.map((tab) => {
           const on = tab.href === "/" ? path === "/" : path.startsWith(tab.href);

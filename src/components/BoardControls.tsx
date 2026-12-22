@@ -34,7 +34,7 @@ export function DayPicker({
       onChange={(event) => {
         if (event.target.value) push("date", event.target.value);
       }}
-      className="min-h-11 rounded border border-[var(--line)] bg-white px-2 text-sm"
+      className="min-h-11 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 text-sm"
     />
   );
 }
@@ -54,7 +54,7 @@ export function GamePicker({
       aria-label="Game"
       value={slug}
       onChange={(event) => push("game", event.target.value)}
-      className="min-h-11 rounded border border-[var(--line)] bg-white px-2 text-sm"
+      className="min-h-11 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 text-sm"
     >
       {games.map((g) => (
         <option key={g.slug} value={g.slug}>

@@ -52,8 +52,10 @@ function paramsOf(state: BoardState): Record<string, string> {
 }
 
 const chip = (on: boolean) =>
-  `inline-flex min-h-11 items-center rounded border px-3 text-sm ${
-    on ? "border-[var(--fg)] bg-[var(--fg)] text-white" : "border-[var(--line)]"
+  `inline-flex min-h-11 items-center rounded-full border px-4 text-sm ${
+    on
+      ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+      : "border-[var(--line)] bg-[var(--card)]"
   }`;
 
 /** Medal for the top three, else the number. Ties share. */
@@ -73,8 +75,8 @@ function Who({ name, me }: { name: string; me: boolean }) {
   );
 }
 
-const th = "py-1 pr-3 text-left text-xs font-medium text-[var(--muted)]";
-const td = "py-2 pr-3 align-top";
+const th = "py-2 pr-3 text-left first:pl-3 text-xs font-medium text-[var(--muted)]";
+const td = "py-2 pr-3 align-top first:pl-3";
 
 function StandingsTable({
   rows,
@@ -88,10 +90,10 @@ function StandingsTable({
   countLabel: string;
 }) {
   return (
-    <table className="w-full text-sm tabular-nums">
+    <table className="card w-full text-sm tabular-nums">
       <caption className="sr-only">{caption}</caption>
       <thead>
-        <tr className="border-b border-[var(--line)]">
+        <tr>
           <th className={`${th} w-10`}>#</th>
           <th className={th}>Player</th>
           <th className={`${th} text-right`}>Accuracy</th>
@@ -100,7 +102,7 @@ function StandingsTable({
       </thead>
       <tbody>
         {rows.map((s) => (
-          <tr key={s.player_id} className="border-b border-[var(--line)]">
+          <tr key={s.player_id} className="border-t border-[var(--line)]">
             <td className={td}>
               <Place place={s.place} />
             </td>
@@ -108,7 +110,7 @@ function StandingsTable({
               <Who name={s.username} me={s.player_id === me} />
             </td>
             <td className={`${td} text-right`}>{Math.round(s.rating)}%</td>
-            <td className={`${td} pr-0 text-right text-[var(--muted)]`}>{s.count}</td>
+            <td className={`${td} text-right text-[var(--muted)]`}>{s.count}</td>
           </tr>
         ))}
       </tbody>
@@ -270,7 +272,7 @@ function GameDayCard({
 }) {
   const results = gameDay(rows, game.slug, state.day);
   return (
-    <div className="rounded border border-[var(--line)] p-3">
+    <div className="card p-3">
       <Link
         href={href(state, { view: "game", game: game.slug })}
         className="mb-1 block text-sm font-medium hover:underline"
@@ -336,10 +338,10 @@ function GameBoardView({
         </p>
       ) : (
         <>
-          <table className="w-full text-sm tabular-nums">
+          <table className="card w-full text-sm tabular-nums">
             <caption className="sr-only">{game.name} standings</caption>
             <thead>
-              <tr className="border-b border-[var(--line)]">
+              <tr>
                 <th className={`${th} w-10`}>#</th>
                 <th className={th}>Player</th>
                 <th className={`${th} text-right`}>Average</th>
@@ -349,7 +351,7 @@ function GameBoardView({
             </thead>
             <tbody>
               {lines.map((l) => (
-                <tr key={l.player_id} className="border-b border-[var(--line)]">
+                <tr key={l.player_id} className="border-t border-[var(--line)]">
                   <td className={td}>
                     <Place place={l.place} />
                   </td>
@@ -362,7 +364,7 @@ function GameBoardView({
                   <td className={`${td} text-right`}>
                     {l.best === null ? "—" : formatScore(game, l.best, true)}
                   </td>
-                  <td className={`${td} pr-0 text-right text-[var(--muted)]`}>
+                  <td className={`${td} text-right text-[var(--muted)]`}>
                     {l.solves}/{l.plays}
                   </td>
                 </tr>
@@ -421,7 +423,7 @@ function LeadersBoard({
               const game = GAMES_BY_SLUG.get(g.slug);
               if (!game) return null;
               return (
-                <li key={g.slug} className="rounded border border-[var(--line)] p-3">
+                <li key={g.slug} className="card p-3">
                   <div className="mb-1 flex items-baseline justify-between gap-2">
                     <Link
                       href={href(state, { view: "game", game: g.slug })}

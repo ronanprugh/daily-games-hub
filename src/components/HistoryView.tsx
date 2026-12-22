@@ -19,7 +19,7 @@ import { statsForGame, type EntryRow } from "../lib/stats";
 /**
  * One blue, light to dark: more games played, darker day. Steps 250–700 of
  * the sequential ramp, so even the lightest played day clears 2:1 against
- * the page; an empty day is the page's own grey.
+ * the white card; an empty day is a pale grey.
  */
 const SHADES = ["#f3f4f6", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"] as const;
 /** Day numbers stay readable on every step: dark ink on light, white on dark. */
@@ -82,10 +82,10 @@ export function HistoryView({ rows, today }: { rows: EntryRow[]; today: string }
             type="button"
             aria-selected={view === key}
             onClick={() => setView(key)}
-            className={`min-h-11 rounded border px-4 text-sm ${
+            className={`min-h-11 rounded-full border px-4 text-sm ${
               view === key
-                ? "border-[var(--fg)] bg-[var(--fg)] text-white"
-                : "border-[var(--line)]"
+                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                : "border-[var(--line)] bg-[var(--card)]"
             }`}
           >
             {label}
@@ -151,8 +151,8 @@ function CalendarView({
   const canForward = key(month) < key(last);
 
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
-      <div>
+    <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="card p-3">
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
@@ -227,10 +227,7 @@ function CalendarView({
         </div>
       </div>
 
-      <aside
-        aria-label="Day details"
-        className="md:border-l md:border-[var(--line)] md:pl-6"
-      >
+      <aside aria-label="Day details" className="card p-4">
         {selected ? (
           <DayPanel
             rows={rows}
@@ -358,7 +355,7 @@ function GameView({
         <select
           value={game.slug}
           onChange={(event) => setSlug(event.target.value)}
-          className="min-h-11 w-full rounded border border-[var(--line)] bg-white px-3 text-sm"
+          className="min-h-11 w-full rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-sm"
         >
           {played.map((g) => (
             <option key={g.slug} value={g.slug}>
@@ -370,7 +367,7 @@ function GameView({
 
       <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {tiles.map(([label, value]) => (
-          <div key={label} className="rounded border border-[var(--line)] px-3 py-2">
+          <div key={label} className="card px-3 py-2">
             <dt className="text-xs text-[var(--muted)]">{label}</dt>
             <dd className="text-lg font-semibold tabular-nums">{value}</dd>
           </div>
@@ -378,7 +375,7 @@ function GameView({
       </dl>
 
       {buckets ? (
-        <section className="mb-6">
+        <section className="card mb-4 p-4">
           <h3 className="mb-2 text-sm font-semibold">
             {game.name} results by{" "}
             {game.scoring.kind === "mistakes"
@@ -412,7 +409,7 @@ function GameView({
         </section>
       ) : null}
 
-      <section>
+      <section className="card p-4">
         <h3 className="mb-1 text-sm font-semibold">Every result</h3>
         <table className="w-full text-sm">
           <thead>

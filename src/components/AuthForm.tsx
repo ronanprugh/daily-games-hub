@@ -9,7 +9,7 @@ export function AuthForm({ inviteRequired }: { inviteRequired: boolean }) {
   const [state, submit, pending] = useActionState<ActionResult, FormData>(action, {});
 
   return (
-    <main className="mx-auto mt-16 w-full max-w-sm">
+    <main className="mx-auto mt-16 w-full max-w-sm rounded-3xl bg-[var(--sun)] p-6">
       <h1 className="text-2xl font-semibold">Daily Games</h1>
       <p className="mt-1 mb-6 text-sm text-[var(--muted)]">
         {mode === "in" ? "Sign in to track your scores." : "Make an account to start."}
@@ -22,7 +22,7 @@ export function AuthForm({ inviteRequired }: { inviteRequired: boolean }) {
             name="username"
             autoComplete="username"
             required
-            className="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3"
+            className="min-h-11 rounded-lg border border-[var(--sun-line)] bg-[var(--card)] px-3"
           />
         </label>
 
@@ -33,7 +33,7 @@ export function AuthForm({ inviteRequired }: { inviteRequired: boolean }) {
             type="password"
             autoComplete={mode === "in" ? "current-password" : "new-password"}
             required
-            className="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3"
+            className="min-h-11 rounded-lg border border-[var(--sun-line)] bg-[var(--card)] px-3"
           />
           {mode === "up" ? (
             <span className="text-xs text-[var(--muted)]">At least 8 characters.</span>
@@ -46,17 +46,19 @@ export function AuthForm({ inviteRequired }: { inviteRequired: boolean }) {
             <input
               name="code"
               required
-              className="min-h-11 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3"
+              className="min-h-11 rounded-lg border border-[var(--sun-line)] bg-[var(--card)] px-3"
             />
           </label>
         ) : null}
 
-        {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+        {state.error ? (
+          <p className="text-sm text-[var(--error)]">{state.error}</p>
+        ) : null}
 
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-lg bg-[var(--accent)] px-4 font-medium text-white disabled:opacity-50"
+          className="min-h-11 rounded-full bg-[var(--accent)] px-4 font-medium text-white disabled:opacity-50"
         >
           {pending ? "…" : mode === "in" ? "Sign in" : "Create account"}
         </button>

@@ -100,3 +100,19 @@ describe("the single entry box", () => {
     expect(screen.getAllByRole("link")).toHaveLength(GAMES.length);
   });
 });
+
+describe("saved to an iPhone's home screen", () => {
+  it("takes over the tap, so the game doesn't open inside the app", () => {
+    // fireEvent returns false when the handler stopped the link's own action.
+    // jsdom can't navigate, and says so on console.error.
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<GameList sections={sections} day={day} />);
+    const play = screen.getByRole("link", { name: "Play Wordle" });
+    expect(fireEvent.click(play)).toBe(true);
+
+    Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+    expect(fireEvent.click(play)).toBe(false);
+    Reflect.deleteProperty(navigator, "standalone");
+    error.mockRestore();
+  });
+});

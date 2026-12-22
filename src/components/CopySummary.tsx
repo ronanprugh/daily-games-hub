@@ -20,7 +20,7 @@ export function CopySummary({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="min-h-11 rounded border border-[var(--line)] px-3 text-sm"
+      className="min-h-11 rounded-full bg-[var(--card)] px-4 text-sm font-medium text-[var(--accent)]"
     >
       {copied ? "Copied" : "Copy today’s summary"}
     </button>

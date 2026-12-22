@@ -72,7 +72,7 @@ export function GameList({
         }}
         placeholder="Search games"
         aria-label="Search games"
-        className="mb-4 w-full rounded border border-[var(--line)] bg-white px-3 py-1.5 text-sm"
+        className="mb-4 min-h-11 w-full rounded-full border border-[var(--line)] bg-[var(--card)] px-4 text-sm"
       />
 
       {shown.length === 0 ? (
@@ -81,10 +81,10 @@ export function GameList({
 
       {shown.map((section) => (
         <section key={section.key} className="mb-5">
-          <h2 className="mb-1 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
+          <h2 className="mb-1.5 px-3 text-xs font-semibold tracking-wide text-[var(--muted)] uppercase">
             {section.label}
           </h2>
-          <ul>
+          <ul className="card">
             {section.games.map(({ game, today, stats }) => (
               <GameCard
                 key={game.slug}

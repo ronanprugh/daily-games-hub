@@ -1,17 +1,43 @@
 @import "tailwindcss";
 
-/* Light only, for now: white page, grey lines, one accent for buttons. */
+/*
+ * Light only, for now: a yellow card at the top, white cards on light blue
+ * below it, and navy for ink and buttons. --muted is dark enough to read on
+ * all three (4.5:1 or better), so text never needs a colour per surface.
+ */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --fg: #111111;
-  --muted: #6b7280;
-  --line: #e5e7eb;
+  --bg: #dff0fb;
+  --fg: #10233a;
+  --muted: #475a70;
+  --line: #c3dbea;
   --card: #ffffff;
-  --accent: #111111;
+  --sun: #ffd94a;
+  --sun-line: #d9ac00;
+  --accent: #14406b;
+  --error: #a11212;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
+}
+
+/* A white panel on the blue page. */
+@utility card {
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+}
+
+/*
+ * iOS zooms the page in when a field with text under 16px is focused, and
+ * leaves it zoomed. Outside any layer on purpose, so it beats `text-sm` on
+ * every field. Pinch-zoom still works, as it would not with maximum-scale.
+ */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }

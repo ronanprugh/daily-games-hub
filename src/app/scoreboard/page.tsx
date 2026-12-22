@@ -1,4 +1,4 @@
-import { SiteNav } from "../../components/SiteNav";
+import { PageHeader } from "../../components/PageHeader";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { dayIn, TZ_COOKIE } from "../../lib/day";
@@ -52,8 +52,7 @@ export default async function ScoreboardPage({
 
   return (
     <main>
-      <SiteNav username={user.username} />
-      <h1 className="mb-4 text-2xl font-semibold">Scoreboard</h1>
+      <PageHeader username={user.username} title="Scoreboard" />
       <Scoreboard rows={rows} me={Number(user.id)} today={today} state={state} />
     </main>
   );
