@@ -102,16 +102,18 @@ describe("the single entry box", () => {
 });
 
 describe("saved to an iPhone's home screen", () => {
-  it("takes over the tap, so the game doesn't open inside the app", () => {
+  it("sends the tap to Safari, unless the game has its own app to open", () => {
     // fireEvent returns false when the handler stopped the link's own action.
     // jsdom can't navigate, and says so on console.error.
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<GameList sections={sections} day={day} />);
-    const play = screen.getByRole("link", { name: "Play Wordle" });
+    const play = screen.getByRole("link", { name: "Play Globle" });
+    const withApp = screen.getByRole("link", { name: "Play Wordle" });
     expect(fireEvent.click(play)).toBe(true);
 
     Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
     expect(fireEvent.click(play)).toBe(false);
+    expect(fireEvent.click(withApp)).toBe(true);
     Reflect.deleteProperty(navigator, "standalone");
     error.mockRestore();
   });

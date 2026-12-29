@@ -70,7 +70,7 @@ export function GameCard({
           target="_blank"
           rel="noreferrer noopener"
           onClick={(event) => {
-            const safari = safariUrl(game.url, navigator);
+            const safari = safariUrl(game, navigator);
             if (!safari) return;
             event.preventDefault();
             window.location.href = safari;
