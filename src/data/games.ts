@@ -404,6 +404,18 @@ export const GAMES: Game[] = [
     threadPosts: 0,
     note: "Nine questions (T-I-G-H-T-R-O-P-E), ✅ right / 💔 wrong, 🎉 for making it across; shares 'My Score: 1820', higher is better. The maximum, and what a fall looks like, are unknown.",
   },
+  {
+    slug: "paint-swirl",
+    name: "PaintSwirl",
+    url: "https://paintswirl.com",
+    category: "other",
+    scoring: { kind: "points", max: 300 },
+    bestPoints: 300,
+    verified: true,
+    seenInChat: true,
+    threadPosts: 0,
+    note: "Mix paint to match three target colors, one try each, scored 0-100 for how close the mix looks. Shares 'PaintSwirl #32 — 248/300 · Top 47%', then an emoji and score per color. Puzzle #1 was 2026-11-27, so the number gives the day. Practice mode has no share. Confirmed from a real share and the game's own code, 2026-12-29.",
+  },
 ];
 
 export const GAMES_BY_SLUG = new Map(GAMES.map((g) => [g.slug, g]));

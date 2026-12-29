@@ -220,6 +220,12 @@ export const SHARE_PARSERS: Record<string, ShareParser> = {
       : { score: Number(day[1]), solved: true };
   },
 
+  "paint-swirl": (t) => {
+    // "PaintSwirl #32 — 248/300 · Top 47%", then "🔥 95   🟨 56   🔥 97".
+    const m = /\bPaintSwirl #\d+\s*[—–-]\s*(\d{1,3})\/300\b/i.exec(t);
+    return m?.[1] ? { score: Number(m[1]), solved: true } : null;
+  },
+
   plain: (t) => {
     const m = /\bPlain\s+#\d+\s*(?:✈️|✈)?\s*([\d,]+)\s*m\b/iu.exec(t);
     return m?.[1] ? { score: num(m[1]), solved: true } : null;

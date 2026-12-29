@@ -71,6 +71,9 @@ function latest(m: number, d: number, today: string): string | null {
 /** Wordle #0 was 2021-06-19; every number since is one day. */
 const WORDLE_EPOCH = "2021-06-19";
 
+/** The day before PaintSwirl #1, 2026-11-27. */
+const PAINTSWIRL_EPOCH = "2026-11-26";
+
 /**
  * The day a share was played, read from the share itself, or null when it
  * carries none (Krillion, Poople, Travle and others print only a puzzle
@@ -80,6 +83,11 @@ export function shareDay(slug: string, text: string, today: string): string | nu
   if (slug === "wordle") {
     const n = /\bWordle\s+([\d,]+)\s/i.exec(text)?.[1];
     return n ? addDays(WORDLE_EPOCH, Number(n.replace(/,/g, ""))) : null;
+  }
+
+  if (slug === "paint-swirl") {
+    const n = /\bPaintSwirl #(\d+)/i.exec(text)?.[1];
+    return n ? addDays(PAINTSWIRL_EPOCH, Number(n)) : null;
   }
 
   // "?s=countries-20261222-5", or "?s=day-20261222" (DailyGeo).

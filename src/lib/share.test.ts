@@ -105,6 +105,11 @@ const SAMPLES: Record<string, { text: string; score: number | null; solved: bool
     score: 735,
     solved: true,
   },
+  "paint-swirl": {
+    text: "PaintSwirl #32 — 248/300 · Top 47%\n🔥 95   🟨 56   🔥 97",
+    score: 248,
+    solved: true,
+  },
   "dailygeo-countries": {
     text: "DailyGeo Countries - 𝟓 tries ⭐ - Top 74% 📊\n🟥🟥🟥🟥🟧🟥🟥\n🟥🟥🟧🟥🟧🟥🟧\n🟧🟥🟧🟥🟧🟥🟧\n🟥🟥🟩🟥🟧🟥🟧\n🟩🟩🟩🟩🟩🟩🟩\nhttps://dailygeo.live/en/mode/countries?s=countries-20261222-5",
     score: 5,
@@ -624,5 +629,20 @@ describe("DailyGeo — Countries", () => {
     const text =
       "DailyGeo Capitals - 𝟑 tries ⭐\n🟩🟩🟩\nhttps://dailygeo.live/en/mode/capitals?s=capitals-20261222-3";
     expect(detectGame(text)).toBeNull();
+  });
+});
+
+describe("PaintSwirl", () => {
+  it("reads a share with no rank, and with the game's link", () => {
+    const text =
+      "PaintSwirl #1 — 300/300\n🔥 100   🔥 100   🔥 100\nhttps://paintswirl.com/";
+    expect(detectGame(text)).toBe("paint-swirl");
+    expect(parseEntry("paint-swirl", text)).toEqual({
+      result: { score: 300, solved: true },
+    });
+  });
+
+  it("keeps the color scores as board", () => {
+    expect(extractBoard(SAMPLES["paint-swirl"]!.text)).toBe("🔥 95   🟨 56   🔥 97");
   });
 });
