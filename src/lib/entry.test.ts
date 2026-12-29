@@ -48,6 +48,11 @@ describe("the day a share carries", () => {
       "DailyGeo Countries - 𝟓 tries ⭐ - Top 74% 📊\n🟩🟩🟩\nhttps://dailygeo.live/en/mode/countries?s=countries-20261208-5",
       "2026-12-08",
     ],
+    [
+      "paint-swirl",
+      "PaintSwirl #12 — 248/300 · Top 47%\n🔥 95   🟨 56   🔥 97",
+      "2026-12-08",
+    ],
     ["maptap", "www.maptap.gg October 7\n100🎯\nFinal score: 940", "2026-10-07"],
   ];
 
